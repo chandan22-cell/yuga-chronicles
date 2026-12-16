@@ -1,6 +1,6 @@
 export const UPGRADES = [
   { id: 'maxHp', name: 'Prana Vayu', desc: '+25 Max HP per rank', baseCost: 40, maxRank: 5, perRank: 25 },
-  { id: 'damage', name: 'Astra Mastery', desc: '+15% Arrow & Strike Damage', baseCost: 50, maxRank: 5, perRank: 0.15 },
+  { id: 'damage', name: 'Astra Mastery', desc: '+15% Bow & Melee Damage', baseCost: 50, maxRank: 5, perRank: 0.15 },
   { id: 'multishot', name: 'Sahasra-Bana', desc: '+1 Extra Arrow per volley', baseCost: 120, maxRank: 2, perRank: 1 },
   { id: 'tapasRegen', name: 'Dhyana Flow', desc: '+25% Tapas (Astra Energy) regen', baseCost: 45, maxRank: 4, perRank: 0.25 },
   { id: 'dashCd', name: 'Vayu-Gati', desc: '-12% Dash Cooldown', baseCost: 45, maxRank: 4, perRank: 0.12 }
@@ -12,6 +12,7 @@ export const YUGA_CAMPAIGNS = {
     title: 'Treta Yuga · Ramayana',
     heroName: 'Shri Rama',
     heroTitle: 'Kodanda-Pani',
+    companion: { name: 'Hanuman', role: 'Vayuputra · Gada Vanguard', color: '#f97316', aura: '#fde047' },
     subtitle: 'Dandaka to Lanka — Uphold Dharma against Maya and Tyranny',
     bgImage: './assets/treta_scene.png',
     accent: '#f59e0b',
@@ -32,9 +33,9 @@ export const YUGA_CAMPAIGNS = {
         boss: {
           name: 'Ravana · Dashanana',
           title: 'Lord of Lanka',
-          hp: 1400,
+          hp: 1500,
           speed: 105,
-          radius: 36,
+          radius: 38,
           color: '#dc2626'
         }
       }
@@ -49,13 +50,13 @@ export const YUGA_CAMPAIGNS = {
       {
         dilemma: 'Jatayu urges swiftness before Maya clouds the forest.',
         title: 'Garuda-Vega (Swiftness)',
-        effectText: '+22% Move Speed & +18% Fire Rate',
+        effectText: '+22% Move Speed & +18% Fire/Melee Rate',
         apply: (p) => { p.speedMult += 0.22; p.fireRateMult += 0.18; }
       },
       {
         dilemma: 'Agastya Muni offers the Aditya Hridayam mantra before battle.',
         title: 'Surya-Tejas (Solar Piercing)',
-        effectText: '+25% Arrow Damage & Arrows pierce 1 enemy',
+        effectText: '+25% Damage & Arrows pierce 1 enemy',
         apply: (p) => { p.damageMult += 0.25; p.pierce += 1; }
       },
       {
@@ -71,6 +72,7 @@ export const YUGA_CAMPAIGNS = {
     title: 'Dvapara Yuga · Mahabharata',
     heroName: 'Arjuna',
     heroTitle: 'Gandiva-Dhari',
+    companion: { name: 'Shri Krishna', role: 'Parthasarathi · Sudarshana Guard', color: '#38bdf8', aura: '#fef08a' },
     subtitle: 'Kurukshetra — Pierce Illusion and Stand Beyond Attachment',
     bgImage: './assets/dvapara_scene.png',
     accent: '#38bdf8',
@@ -91,9 +93,9 @@ export const YUGA_CAMPAIGNS = {
         boss: {
           name: 'Karna · Radheya',
           title: 'Wielder of Vijaya',
-          hp: 1500,
+          hp: 1600,
           speed: 115,
-          radius: 34,
+          radius: 36,
           color: '#f59e0b'
         }
       }
@@ -108,13 +110,13 @@ export const YUGA_CAMPAIGNS = {
       {
         dilemma: 'The white steeds of Kapidhvaja surge across the plain.',
         title: 'Vayu-Ratha (Chariot Momentum)',
-        effectText: '+22% Move Speed & +18% Fire Rate',
+        effectText: '+22% Move Speed & +18% Fire/Melee Rate',
         apply: (p) => { p.speedMult += 0.22; p.fireRateMult += 0.18; }
       },
       {
         dilemma: 'Gandiva hums with the resonance of a thousand strings.',
         title: 'Gandiva-Dhvani (Thunder Volley)',
-        effectText: '+25% Arrow Damage & Arrows pierce 1 enemy',
+        effectText: '+25% Damage & Arrows pierce 1 enemy',
         apply: (p) => { p.damageMult += 0.25; p.pierce += 1; }
       },
       {
