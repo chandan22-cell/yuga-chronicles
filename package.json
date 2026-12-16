@@ -1,0 +1,10 @@
+{
+  "name": "yuga-chronicles",
+  "version": "0.1.0",
+  "description": "3D Open-World Action-RPG inspired by Ramayana (Treta Yuga) and Mahabharata (Dvapara Yuga)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  }
+}

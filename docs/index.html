@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Yuga Chronicles — Living Dharma of Ramayana &amp; Mahabharata</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 25%, #1e1510 0%, #0a090c 65%, #050507 100%);
+      color: #f4efe6;
+      font-family: Georgia, "Times New Roman", serif;
+      overflow-x: hidden;
+    }
+    #embers { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .shell {
+      position: relative; z-index: 2; max-width: 880px; margin: 0 auto;
+      padding: 24px 20px 44px; display: flex; flex-direction: column; gap: 18px;
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      border-bottom: 1px solid rgba(217, 170, 82, 0.28); padding-bottom: 14px;
+    }
+    .brand h1 { font-size: 26px; letter-spacing: 0.06em; color: #eab308; font-weight: 700; }
+    .brand p { font-family: system-ui, sans-serif; font-size: 12.5px; color: #a8a29e; margin-top: 2px; }
+    .yuga-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      font-family: system-ui, sans-serif; font-size: 12.5px; font-weight: 600;
+      padding: 8px 14px; border-radius: 8px; cursor: pointer;
+      background: rgba(28, 25, 23, 0.85); color: #d6d3d1;
+      border: 1px solid rgba(217, 170, 82, 0.25); transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(180, 83, 9, 0.45), rgba(217, 119, 6, 0.25));
+      color: #fef3c7; border-color: #eab308;
+    }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-family: system-ui, sans-serif; }
+    .stat-card {
+      background: rgba(20, 17, 15, 0.82); border: 1px solid rgba(217, 170, 82, 0.2);
+      border-radius: 10px; padding: 12px 14px;
+    }
+    .stat-top { display: flex; justify-content: space-between; font-size: 12px; color: #d6d3d1; margin-bottom: 6px; }
+    .bar-bg { height: 7px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+    #hpBar { background: linear-gradient(90deg, #16a34a, #4ade80); }
+    #tapasBar { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+    #dharmaBar { background: linear-gradient(90deg, #d97706, #facc15); }
+
+    .chronicle-card {
+      background: rgba(18, 15, 14, 0.9);
+      border: 1px solid rgba(234, 179, 8, 0.32);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    #sceneCanvas { width: 100%; height: 210px; display: block; border-bottom: 1px solid rgba(234, 179, 8, 0.2); }
+    .card-body { padding: 24px 28px; }
+    .chapter-meta {
+      font-family: system-ui, sans-serif; font-size: 11.5px; text-transform: uppercase;
+      letter-spacing: 0.12em; color: #f59e0b; font-weight: 700;
+    }
+    .speaker { font-family: system-ui, sans-serif; font-size: 13px; color: #a8a29e; margin-top: 4px; }
+    .dilemma { font-size: 18.5px; line-height: 1.65; color: #f5f5f4; margin: 16px 0 20px; }
+    .choices { display: flex; flex-direction: column; gap: 11px; }
+    .choice-btn {
+      text-align: left; font-family: system-ui, sans-serif; font-size: 14.5px; line-height: 1.5;
+      padding: 13px 17px; border-radius: 10px; cursor: pointer;
+      background: rgba(41, 37, 36, 0.72); color: #f5f5f4;
+      border: 1px solid rgba(234, 179, 8, 0.3); transition: all 0.2s;
+    }
+    .choice-btn:hover:not(:disabled) {
+      background: rgba(180, 83, 9, 0.32); border-color: #facc15; transform: translateX(4px);
+    }
+    .choice-btn:disabled { opacity: 0.55; cursor: default; }
+    .wisdom-box {
+      display: none; margin-top: 18px; padding: 15px 18px; border-radius: 10px;
+      background: rgba(234, 179, 8, 0.08); border-left: 3px solid #eab308;
+      font-size: 15px; line-height: 1.6; color: #fef3c7;
+    }
+    .actions-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+    .next-btn {
+      display: none; font-family: system-ui, sans-serif; font-size: 13.5px; font-weight: 700;
+      padding: 10px 20px; border-radius: 8px; cursor: pointer;
+      background: linear-gradient(135deg, #b45309, #d97706); color: #fff; border: none;
+    }
+    .next-btn:hover { filter: brightness(1.1); }
+    @media (max-width: 640px) { .stats-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <canvas id="embers"></canvas>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <h1>YUGA CHRONICLES</h1>
+        <p>Live the Dharma of Ramayana &amp; Mahabharata</p>
+      </div>
+      <div class="yuga-tabs">
+        <button id="btnTreta" class="tab-btn active">Treta Yuga · Shri Rama</button>
+        <button id="btnDvapara" class="tab-btn">Dvapara Yuga · Arjuna</button>
+        <button id="muteBtn" class="tab-btn">🔊 SFX</button>
+      </div>
+    </header>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-top"><span>Prana (Vitality)</span><span id="hpVal">100/100</span></div>
+        <div class="bar-bg"><div id="hpBar" class="bar-fill" style="width:100%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><span>Tapas (Inner Strength)</span><span id="tapasVal">100/100</span></div>
+        <div class="bar-bg"><div id="tapasBar" class="bar-fill" style="width:100%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><span>Dharma Alignment</span><span id="dharmaVal">50/100</span></div>
+        <div class="bar-bg"><div id="dharmaBar" class="bar-fill" style="width:50%"></div></div>
+      </div>
+    </div>
+
+    <main class="chronicle-card">
+      <canvas id="sceneCanvas" width="840" height="210"></canvas>
+      <div class="card-body">
+        <div id="chapterMeta" class="chapter-meta"></div>
+        <div id="speaker" class="speaker"></div>
+        <div id="dilemma" class="dilemma"></div>
+        <div id="choices" class="choices"></div>
+        <div id="wisdomBox" class="wisdom-box"></div>
+        <div class="actions-row">
+          <button id="nextBtn" class="next-btn">Next Chapter →</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { createInitialState, switchYugaState } from "./src/gameState.js";
+    import { DHARMA_CHAPTERS, applyDharmaChoice } from "./src/dharmaStories.js";
+    import { drawChapterArtwork } from "./src/scenes.js";
+    import { yugaAudio } from "./src/audio.js";
+
+    let state = createInitialState("treta");
+    let chapterIdx = 0;
+    let activeChapterId = "treta-exile";
+    let tick = 0;
+
+    const els = {
+      btnTreta: document.getElementById("btnTreta"),
+      btnDvapara: document.getElementById("btnDvapara"),
+      muteBtn: document.getElementById("muteBtn"),
+      sceneCanvas: document.getElementById("sceneCanvas"),
+      hpVal: document.getElementById("hpVal"),
+      hpBar: document.getElementById("hpBar"),
+      tapasVal: document.getElementById("tapasVal"),
+      tapasBar: document.getElementById("tapasBar"),
+      dharmaVal: document.getElementById("dharmaVal"),
+      dharmaBar: document.getElementById("dharmaBar"),
+      chapterMeta: document.getElementById("chapterMeta"),
+      speaker: document.getElementById("speaker"),
+      dilemma: document.getElementById("dilemma"),
+      choices: document.getElementById("choices"),
+      wisdomBox: document.getElementById("wisdomBox"),
+      nextBtn: document.getElementById("nextBtn")
+    };
+
+    function syncStats() {
+      els.hpVal.textContent = `${state.hp}/${state.maxHp}`;
+      els.hpBar.style.width = `${(state.hp / state.maxHp) * 100}%`;
+      els.tapasVal.textContent = `${state.tapas}/${state.maxTapas}`;
+      els.tapasBar.style.width = `${(state.tapas / state.maxTapas) * 100}%`;
+      els.dharmaVal.textContent = `${state.dharma}/100`;
+      els.dharmaBar.style.width = `${state.dharma}%`;
+    }
+
+    function renderChapter() {
+      syncStats();
+      const list = DHARMA_CHAPTERS[state.yugaId];
+      els.wisdomBox.style.display = "none";
+      els.nextBtn.style.display = "none";
+      els.choices.innerHTML = "";
+
+      if (chapterIdx >= list.length) {
+        activeChapterId = state.yugaId === "treta" ? "treta-vibhishana" : "dvapara-brahmastra";
+        els.chapterMeta.textContent = state.yugaId === "treta" ? "Treta Yuga Complete" : "Dvapara Yuga Complete";
+        els.speaker.textContent = "Chronicle Reflection";
+        els.dilemma.textContent = `Your journey through ${state.yugaId === "treta" ? "Ramayana" : "Mahabharata"} concludes with Dharma Alignment ${state.dharma}/100. ${
+          state.dharma >= 80
+            ? "You walked the path of Nishkama Karma and unwavering Satya."
+            : "Every trial reveals how fragile Dharma is when tested by attachment or haste."
+        }`;
+        els.nextBtn.textContent = "Replay This Yuga";
+        els.nextBtn.style.display = "inline-block";
+        els.nextBtn.onclick = () => {
+          state = createInitialState(state.yugaId);
+          chapterIdx = 0;
+          renderChapter();
+        };
+        return;
+      }
+
+      const ch = list[chapterIdx];
+      activeChapterId = ch.id;
+      els.chapterMeta.textContent = `${state.yugaId === "treta" ? "Ramayana" : "Mahabharata"} · ${ch.title}`;
+      els.speaker.textContent = ch.speaker;
+      els.dilemma.textContent = ch.dilemma;
+
+      ch.choices.forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = choice.label;
+        btn.onclick = () => {
+          state = applyDharmaChoice(state, choice);
+          syncStats();
+          Array.from(els.choices.children).forEach((b) => (b.disabled = true));
+          els.wisdomBox.textContent = choice.wisdom;
+          els.wisdomBox.style.display = "block";
+          els.nextBtn.textContent = chapterIdx + 1 < list.length ? "Next Chapter →" : "View Yuga Verdict →";
+          els.nextBtn.style.display = "inline-block";
+          els.nextBtn.onclick = () => {
+            chapterIdx += 1;
+            renderChapter();
+          };
+          yugaAudio.playShankha();
+        };
+        els.choices.appendChild(btn);
+      });
+    }
+
+    els.btnTreta.onclick = () => {
+      state = switchYugaState(state, "treta");
+      chapterIdx = 0;
+      els.btnTreta.classList.add("active");
+      els.btnDvapara.classList.remove("active");
+      yugaAudio.playShankha();
+      renderChapter();
+    };
+    els.btnDvapara.onclick = () => {
+      state = switchYugaState(state, "dvapara");
+      chapterIdx = 0;
+      els.btnDvapara.classList.add("active");
+      els.btnTreta.classList.remove("active");
+      yugaAudio.playShankha();
+      renderChapter();
+    };
+    els.muteBtn.onclick = () => {
+      const muted = yugaAudio.toggleMute();
+      els.muteBtn.textContent = muted ? "🔇 Muted" : "🔊 SFX";
+    };
+
+    const canvas = document.getElementById("embers");
+    const ctx = canvas.getContext("2d");
+    const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+    window.addEventListener("resize", resize);
+    resize();
+
+    const motes = Array.from({ length: 65 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: 1 + Math.random() * 2.2,
+      vy: 0.25 + Math.random() * 0.65,
+      vx: (Math.random() - 0.5) * 0.3,
+      a: 0.2 + Math.random() * 0.6
+    }));
+
+    function animate() {
+      tick += 1;
+      drawChapterArtwork(els.sceneCanvas, activeChapterId, state.yugaId, tick);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const m of motes) {
+        m.y -= m.vy;
+        m.x += m.vx;
+        if (m.y < -10) { m.y = canvas.height + 10; m.x = Math.random() * canvas.width; }
+        ctx.fillStyle = `rgba(250, 204, 21, ${m.a})`;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(animate);
+    }
+    renderChapter();
+    animate();
+  </script>
+</body>
+</html>
