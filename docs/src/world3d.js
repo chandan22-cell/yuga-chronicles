@@ -207,10 +207,12 @@ export function mountYugaWorld(container, hudRefs) {
     const gltf = await loadGlbCached(filename);
     if (!gltf) return;
     const model = SkeletonUtils.clone(gltf.scene);
+    model.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(model);
     const size = new THREE.Vector3();
     box.getSize(size);
-    model.scale.setScalar(targetHeightMeters / Math.max(0.01, size.y));
+    model.scale.multiplyScalar(targetHeightMeters / Math.max(0.01, size.y));
+    model.updateMatrixWorld(true);
     const scaledBox = new THREE.Box3().setFromObject(model);
     model.position.y -= scaledBox.min.y;
     model.traverse((obj) => {
