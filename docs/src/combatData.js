@@ -1,0 +1,128 @@
+export const UPGRADES = [
+  { id: 'maxHp', name: 'Prana Vayu', desc: '+25 Max HP per rank', baseCost: 40, maxRank: 5, perRank: 25 },
+  { id: 'damage', name: 'Astra Mastery', desc: '+15% Arrow & Strike Damage', baseCost: 50, maxRank: 5, perRank: 0.15 },
+  { id: 'multishot', name: 'Sahasra-Bana', desc: '+1 Extra Arrow per volley', baseCost: 120, maxRank: 2, perRank: 1 },
+  { id: 'tapasRegen', name: 'Dhyana Flow', desc: '+25% Tapas (Astra Energy) regen', baseCost: 45, maxRank: 4, perRank: 0.25 },
+  { id: 'dashCd', name: 'Vayu-Gati', desc: '-12% Dash Cooldown', baseCost: 45, maxRank: 4, perRank: 0.12 }
+];
+
+export const YUGA_CAMPAIGNS = {
+  treta: {
+    id: 'treta',
+    title: 'Treta Yuga · Ramayana',
+    heroName: 'Shri Rama',
+    heroTitle: 'Kodanda-Pani',
+    subtitle: 'Dandaka to Lanka — Uphold Dharma against Maya and Tyranny',
+    bgImage: './assets/treta_scene.png',
+    accent: '#f59e0b',
+    heroColor: '#fbbf24',
+    capeColor: '#ea580c',
+    astras: [
+      { key: '1', name: 'Agneyastra', cost: 30, cd: 5, color: '#f97316', desc: 'Explosive solar firestorm around cursor' },
+      { key: '2', name: 'Varunastra', cost: 25, cd: 6, color: '#38bdf8', desc: 'Tidal shockwave pushing & slowing foes' },
+      { key: '3', name: 'Brahmastra', cost: 60, cd: 12, color: '#fef08a', desc: 'Homing celestial barrage across the arena' }
+    ],
+    stages: [
+      { name: 'Dandaka Outskirts', waves: 2, enemies: ['rakshasa', 'archer'] },
+      { name: 'Panchavati Ambush', waves: 2, enemies: ['rakshasa', 'archer', 'illusionist'] },
+      { name: 'Kishkindha Pass', waves: 3, enemies: ['rakshasa', 'brute', 'archer'] },
+      { name: 'Lanka Outer Ramparts', waves: 3, enemies: ['brute', 'illusionist', 'archer'] },
+      {
+        name: 'Golden Citadel of Lanka',
+        boss: {
+          name: 'Ravana · Dashanana',
+          title: 'Lord of Lanka',
+          hp: 1400,
+          speed: 105,
+          radius: 36,
+          color: '#dc2626'
+        }
+      }
+    ],
+    boons: [
+      {
+        dilemma: 'A wounded Rakshasa scout begs for shelter under Kshatriya law.',
+        title: 'Abhaya-Dana (Grant Sanctuary)',
+        effectText: '+30% Tapas Regen & Parries heal 8 HP',
+        apply: (p) => { p.tapasRegenMult += 0.3; p.parryHeal += 8; }
+      },
+      {
+        dilemma: 'Jatayu urges swiftness before Maya clouds the forest.',
+        title: 'Garuda-Vega (Swiftness)',
+        effectText: '+22% Move Speed & +18% Fire Rate',
+        apply: (p) => { p.speedMult += 0.22; p.fireRateMult += 0.18; }
+      },
+      {
+        dilemma: 'Agastya Muni offers the Aditya Hridayam mantra before battle.',
+        title: 'Surya-Tejas (Solar Piercing)',
+        effectText: '+25% Arrow Damage & Arrows pierce 1 enemy',
+        apply: (p) => { p.damageMult += 0.25; p.pierce += 1; }
+      },
+      {
+        dilemma: 'Lakshmana warns of hidden traps along the southern ridge.',
+        title: 'Kodanda-Vajra (Critical Focus)',
+        effectText: '+20% Crit Chance & +40 Max HP',
+        apply: (p) => { p.critChance += 0.2; p.maxHp += 40; p.hp = Math.min(p.maxHp, p.hp + 40); }
+      }
+    ]
+  },
+  dvapara: {
+    id: 'dvapara',
+    title: 'Dvapara Yuga · Mahabharata',
+    heroName: 'Arjuna',
+    heroTitle: 'Gandiva-Dhari',
+    subtitle: 'Kurukshetra — Pierce Illusion and Stand Beyond Attachment',
+    bgImage: './assets/dvapara_scene.png',
+    accent: '#38bdf8',
+    heroColor: '#60a5fa',
+    capeColor: '#1d4ed8',
+    astras: [
+      { key: '1', name: 'Indrastra', cost: 30, cd: 5, color: '#38bdf8', desc: 'Lightning storm striking around cursor' },
+      { key: '2', name: 'Vayavyastra', cost: 25, cd: 6, color: '#a7f3d0', desc: 'Cyclone gale knocking back & slowing foes' },
+      { key: '3', name: 'Pashupatastra', cost: 60, cd: 12, color: '#e879f9', desc: 'Unstoppable cosmic volleys seeking all foes' }
+    ],
+    stages: [
+      { name: 'Kurukshetra Dawn', waves: 2, enemies: ['kshatriya', 'archer'] },
+      { name: 'Chakravyuha Rim', waves: 2, enemies: ['kshatriya', 'archer', 'illusionist'] },
+      { name: 'Kaurava Vanguard', waves: 3, enemies: ['kshatriya', 'brute', 'archer'] },
+      { name: 'Crimson Dusk', waves: 3, enemies: ['brute', 'illusionist', 'archer'] },
+      {
+        name: 'Heart of Kurukshetra',
+        boss: {
+          name: 'Karna · Radheya',
+          title: 'Wielder of Vijaya',
+          hp: 1500,
+          speed: 115,
+          radius: 34,
+          color: '#f59e0b'
+        }
+      }
+    ],
+    boons: [
+      {
+        dilemma: 'Shri Krishna reminds you: act without attachment to the fruit.',
+        title: 'Nishkama Karma',
+        effectText: '+30% Tapas Regen & Parries heal 8 HP',
+        apply: (p) => { p.tapasRegenMult += 0.3; p.parryHeal += 8; }
+      },
+      {
+        dilemma: 'The white steeds of Kapidhvaja surge across the plain.',
+        title: 'Vayu-Ratha (Chariot Momentum)',
+        effectText: '+22% Move Speed & +18% Fire Rate',
+        apply: (p) => { p.speedMult += 0.22; p.fireRateMult += 0.18; }
+      },
+      {
+        dilemma: 'Gandiva hums with the resonance of a thousand strings.',
+        title: 'Gandiva-Dhvani (Thunder Volley)',
+        effectText: '+25% Arrow Damage & Arrows pierce 1 enemy',
+        apply: (p) => { p.damageMult += 0.25; p.pierce += 1; }
+      },
+      {
+        dilemma: 'You see only the eye of the bird amidst the dust storm.',
+        title: 'Ekagrata (Unbroken Focus)',
+        effectText: '+20% Crit Chance & +40 Max HP',
+        apply: (p) => { p.critChance += 0.2; p.maxHp += 40; p.hp = Math.min(p.maxHp, p.hp + 40); }
+      }
+    ]
+  }
+};
