@@ -130,7 +130,29 @@ export function mountYugaWorld(container, hudRefs) {
   river.position.set(0, 0.08, -36);
   scene.add(river);
 
-  // Toned-down sandstone mandapa (no over-bloom)
+  // Winding Flagstone Path from Spawn -> Mandapa -> River Bridge
+  const pathMat = new THREE.MeshStandardMaterial({ color: 0x9c8b70, roughness: 0.92 });
+  for (let i = 0; i < 24; i++) {
+    const pz = 14 - i * 2.2;
+    const px = Math.sin(i * 0.25) * 2.2;
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.14, 1.7), pathMat);
+    slab.position.set(px, terrainHeight(px, pz) + 0.06, pz);
+    slab.rotation.y = Math.cos(i * 0.25) * 0.15;
+    slab.receiveShadow = true;
+    scene.add(slab);
+  }
+
+  // Clustered Boulders for environmental depth
+  const rockMat = new THREE.MeshStandardMaterial({ color: 0x6b6861, roughness: 0.9 });
+  for (const [rx, rz, rs] of [[-12, 8, 1.4], [14, -6, 1.8], [-28, -24, 2.2], [22, -26, 1.9], [-10, -45, 2.4], [12, -46, 2.0]]) {
+    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rs, 1), rockMat);
+    rock.position.set(rx, terrainHeight(rx, rz) + rs * 0.45, rz);
+    rock.scale.y = 0.68;
+    rock.castShadow = true;
+    rock.receiveShadow = true;
+    scene.add(rock);
+  }
+
   const stoneMat = new THREE.MeshStandardMaterial({ color: 0xb89f78, roughness: 0.85 });
   const mandapa = new THREE.Group();
   const base = new THREE.Mesh(new THREE.BoxGeometry(15, 0.9, 15), stoneMat);
@@ -270,6 +292,9 @@ export function mountYugaWorld(container, hudRefs) {
   let dragging = false;
   let bossAttackTimer = 2.4;
   let bossTelegraphTimer = 0;
+  let dodgeTimer = 0;
+  let dodgeCooldown = 0;
+  const smoothCamPos = new THREE.Vector3(0, 6, 20);
 
   function showToast(msg) {
     if (!hudRefs.toast) return;
@@ -410,7 +435,7 @@ export function mountYugaWorld(container, hudRefs) {
     projectiles.push({ mesh: bolt, vel: dir.multiplyScalar(44), damage, life: 1.8 });
   }
 
-  function damageEnemy(target, dmg, isBoss) {
+  function damageEnemy(target, dmg, isBoss, hitVel) {
     if (isBoss) {
       if (state.bossDefeated) return;
       state.bossHp = Math.max(0, state.bossHp - dmg);
@@ -426,6 +451,10 @@ export function mountYugaWorld(container, hudRefs) {
       }
     } else {
       target.hp -= dmg;
+      // Knockback on hit
+      const kb = hitVel.clone().normalize().multiplyScalar(0.8);
+      target.mesh.position.x += kb.x;
+      target.mesh.position.z += kb.z;
       spawnParticles(target.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0)), 0xfbbf24, 12);
       if (target.hp <= 0) {
         scene.remove(target.mesh);
@@ -441,6 +470,11 @@ export function mountYugaWorld(container, hudRefs) {
   window.addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
     keys[k] = true;
+    if (e.code === "Space" && dodgeCooldown <= 0 && !state.inChariot) {
+      dodgeTimer = 0.28;
+      dodgeCooldown = 0.85;
+      spawnParticles(playerMesh.position.clone().add(new THREE.Vector3(0, 0.5, 0)), 0xfde047, 8);
+    }
     if (k === "c" || k === "f") openDharmaChapter();
     if (k === "1" || k === "2" || k === "3") {
       const id = k === "1" ? "agneyastra" : k === "2" ? "varunastra" : "brahmastra";
@@ -533,6 +567,8 @@ export function mountYugaWorld(container, hudRefs) {
     prev = now;
     const t = now * 0.001;
 
+    if (dodgeTimer > 0) dodgeTimer -= dt;
+    if (dodgeCooldown > 0) dodgeCooldown -= dt;
     if (state.tapas < state.maxTapas) state.tapas = Math.min(state.maxTapas, state.tapas + dt * 4.5);
 
     [playerMesh, companionMesh, bossMesh, ...enemies.map((e) => e.mesh)].forEach((m) => m && m.userData.mixer && m.userData.mixer.update(dt));
@@ -540,16 +576,18 @@ export function mountYugaWorld(container, hudRefs) {
     const move = new THREE.Vector3();
     const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
     const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-    if (!hudRefs.dharmaModal.classList.contains("open") && !hudRefs.modelsModal.classList.contains("open")) {
+    const inDialogue = hudRefs.dharmaModal.classList.contains("open");
+    if (!inDialogue && !hudRefs.modelsModal.classList.contains("open")) {
       if (keys["w"]) move.add(forward);
       if (keys["s"]) move.sub(forward);
       if (keys["d"]) move.add(right);
       if (keys["a"]) move.sub(right);
     }
 
-    const speed = state.inChariot ? 20 : keys["shift"] ? 13 : 8.5;
-    if (move.lengthSq() > 0) {
-      playGlbAnim(playerMesh, keys["shift"] ? "run" : "walk");
+    const speed = dodgeTimer > 0 ? 22 : state.inChariot ? 20 : keys["shift"] ? 13 : 8.5;
+    if (move.lengthSq() > 0 || dodgeTimer > 0) {
+      if (move.lengthSq() === 0) move.copy(forward);
+      playGlbAnim(playerMesh, dodgeTimer > 0 || keys["shift"] ? "run" : "walk");
       move.normalize().multiplyScalar(speed * dt);
       if (state.inChariot) {
         rathaMesh.position.x += move.x;
@@ -575,19 +613,16 @@ export function mountYugaWorld(container, hudRefs) {
       let hit = false;
       for (const e of enemies) {
         if (p.mesh.position.distanceTo(e.mesh.position.clone().add(new THREE.Vector3(0, 1.1, 0))) < 1.55) {
-          damageEnemy(e, p.damage, false);
+          damageEnemy(e, p.damage, false, p.vel);
           hit = true;
           break;
         }
       }
       if (!hit && !state.bossDefeated && p.mesh.position.distanceTo(bossMesh.position.clone().add(new THREE.Vector3(0, 1.8, 0))) < 2.6) {
-        damageEnemy(bossMesh, p.damage, true);
+        damageEnemy(bossMesh, p.damage, true, p.vel);
         hit = true;
       }
-      if (hit || p.life <= 0) {
-        scene.remove(p.mesh);
-        projectiles.splice(i, 1);
-      }
+      if (hit || p.life <= 0) { scene.remove(p.mesh); projectiles.splice(i, 1); }
     }
 
     const distBoss = playerMesh.position.distanceTo(bossMesh.position);
@@ -609,10 +644,7 @@ export function mountYugaWorld(container, hudRefs) {
         }
       } else {
         bossAttackTimer -= dt;
-        if (bossAttackTimer <= 0) {
-          bossTelegraphTimer = 0.85;
-          bossAttackTimer = 2.8;
-        }
+        if (bossAttackTimer <= 0) { bossTelegraphTimer = 0.85; bossAttackTimer = 2.8; }
       }
     }
 
@@ -620,12 +652,9 @@ export function mountYugaWorld(container, hudRefs) {
       const ep = enemyProjectiles[i];
       ep.mesh.position.addScaledVector(ep.vel, dt);
       ep.life -= dt;
-      if (ep.mesh.position.distanceTo(playerMesh.position.clone().add(new THREE.Vector3(0, 1.1, 0))) < 1.35) {
+      if (dodgeTimer <= 0 && ep.mesh.position.distanceTo(playerMesh.position.clone().add(new THREE.Vector3(0, 1.1, 0))) < 1.35) {
         state.hp = Math.max(0, state.hp - 12);
-        if (state.hp <= 0) {
-          state.hp = state.maxHp;
-          playerMesh.position.set(0, terrainHeight(0, 12), 12);
-        }
+        if (state.hp <= 0) { state.hp = state.maxHp; playerMesh.position.set(0, terrainHeight(0, 12), 12); }
         syncHud();
         scene.remove(ep.mesh);
         enemyProjectiles.splice(i, 1);
@@ -642,13 +671,16 @@ export function mountYugaWorld(container, hudRefs) {
       if (pt.userData.life <= 0) { scene.remove(pt); particles.splice(i, 1); }
     }
 
-    const camDist = state.inChariot ? 12.5 : 8.8;
-    const targetPos = playerMesh.position.clone().add(new THREE.Vector3(0, 1.8, 0));
-    camera.position.set(
+    // Smooth cinematic camera (over-the-shoulder zoom during Dharma dialogue)
+    const camDist = inDialogue ? 4.2 : state.inChariot ? 12.5 : 8.8;
+    const targetPos = playerMesh.position.clone().add(new THREE.Vector3(0, inDialogue ? 1.55 : 1.8, 0));
+    const desiredCam = new THREE.Vector3(
       targetPos.x + Math.sin(yaw) * Math.cos(pitch) * camDist,
       targetPos.y + Math.sin(pitch) * camDist,
       targetPos.z + Math.cos(yaw) * Math.cos(pitch) * camDist
     );
+    smoothCamPos.lerp(desiredCam, 0.14);
+    camera.position.copy(smoothCamPos);
     camera.lookAt(targetPos);
 
     drawMinimap();
