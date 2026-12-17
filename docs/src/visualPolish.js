@@ -296,3 +296,37 @@ export function drawEnemyToken(ctx, e, t = 0) {
   // Floating HP bar
   drawFloatingHpBar(ctx, e.x, e.y - r - 11, 32, e.hp, e.maxHp, rimColor);
 }
+export function drawBossPhaseAura(ctx, x, y, radius, t = 0, hpRatio = 1) {
+  if (hpRatio > 0.5) return;
+  const pulse = 0.85 + Math.sin(t * 8.2) * 0.15;
+  ctx.save();
+  ctx.translate(x, y);
+
+  // Pulsing outer danger ring
+  ctx.strokeStyle = 'rgba(255, 77, 109, 0.72)';
+  ctx.lineWidth = 2.2;
+  ctx.setLineDash([8, 6]);
+  ctx.save();
+  ctx.rotate(t * 1.4);
+  ctx.beginPath();
+  ctx.arc(0, 0, radius + 11 * pulse, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // Inner counter-rotating solar/ember spokes
+  ctx.setLineDash([]);
+  ctx.rotate(-t * 0.9);
+  ctx.strokeStyle = 'rgba(255, 190, 92, 0.58)';
+  ctx.lineWidth = 1.6;
+  const spikes = 8;
+  for (let i = 0; i < spikes; i++) {
+    const a = (i / spikes) * Math.PI * 2;
+    const r0 = radius + 4;
+    const r1 = radius + 14 + (i % 2 === 0 ? 5 : 1) * pulse;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+    ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
