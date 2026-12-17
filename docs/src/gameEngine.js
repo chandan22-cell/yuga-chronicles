@@ -735,6 +735,8 @@ export class YugaGame {
       ctx.globalAlpha = 1;
     }
 
+    const __ycShake = this.shakeTime > 0;
+    if (__ycShake) { const _sx = (Math.random() - 0.5) * 2 * this.shakeMag; const _sy = (Math.random() - 0.5) * 2 * this.shakeMag; ctx.save(); ctx.translate(_sx, _sy); }
     drawArenaFloor(ctx, this.w, this.h, time, this.campaign.id);
 
     this.aoes.forEach((a) => {
@@ -828,5 +830,7 @@ export class YugaGame {
     }
 
     ctx.restore();
+  
+    if (__ycShake) { ctx.restore(); }
   }
 }
