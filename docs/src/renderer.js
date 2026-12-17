@@ -291,7 +291,7 @@ export function drawCompanion(ctx, comp, yugaId, time) {
   ctx.font = '700 9px Cinzel, serif';
   ctx.fillStyle = comp.aura;
   ctx.textAlign = 'center';
-  ctx.fillText(comp.name, 0, -33);
+  ctx.fillText(comp.name, 0, -40);
   ctx.restore();
 }
 

@@ -591,6 +591,21 @@ export class YugaGame {
         e.y -= Math.sin(ang) * push;
       }
       e.x = Math.max(30, Math.min(this.w - 30, e.x));
+            // Soft enemy-to-enemy separation so melee mobs fan out around the hero
+      for (let j = i - 1; j >= 0; j--) {
+        const o = this.enemies[j];
+        const sdx = e.x - o.x;
+        const sdy = e.y - o.y;
+        const sd = Math.hypot(sdx, sdy);
+        const minSep = e.radius + o.radius + 14;
+        if (sd > 0.1 && sd < minSep) {
+          const push = (minSep - sd) * 0.25;
+          e.x += (sdx / sd) * push;
+          e.y += (sdy / sd) * push;
+          o.x -= (sdx / sd) * push;
+          o.y -= (sdy / sd) * push;
+        }
+      }
       e.y = Math.max(70, Math.min(this.h - 30, e.y));
     }
 
