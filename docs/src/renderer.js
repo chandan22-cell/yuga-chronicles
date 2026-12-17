@@ -1,4 +1,4 @@
-import { preloadPortraits, resolvePortraitKey, drawWarmBrazier, drawNamePill, drawCharacterMedallion } from './visualPolish.js';
+import { preloadPortraits, resolvePortraitKey, drawWarmBrazier, drawNamePill, drawCharacterMedallion, drawEnemyToken, drawHeroAimChevron, drawFloatingHpBar } from './visualPolish.js';
 export function drawArenaFloor(ctx, w, h, time, yugaId) {
   const cx = w / 2;
   const cy = h / 2 + 24;
@@ -55,6 +55,16 @@ export function drawArenaFloor(ctx, w, h, time, yugaId) {
 }
 
 export function drawHero(ctx, p, campaign, time) {
+  const _heroKey = resolvePortraitKey(campaign?.heroName || '');
+  if (_heroKey && drawCharacterMedallion(ctx, _heroKey, p.x, p.y, 24, '#ffd166', time)) {
+    drawHeroAimChevron(ctx, p.x, p.y, 24, p.aimAngle ?? p.angle ?? 0, '#ffe082');
+    if (p.invuln && p.invuln > 0) {
+      ctx.save(); ctx.strokeStyle = 'rgba(255, 240, 180, 0.75)'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 31, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
+    return;
+  }
+
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.scale(1.18, 1.18);
@@ -300,6 +310,20 @@ export function drawCompanion(ctx, comp, yugaId, time) {
 }
 
 export function drawEnemy(ctx, e, time) {
+  const _ek = resolvePortraitKey(e?.name || '');
+  if (_ek || e?.isBoss) {
+    const _r = e?.isBoss ? 32 : 24;
+    if (_ek && drawCharacterMedallion(ctx, _ek, e.x, e.y, _r, '#ff6b6b', time)) {
+      if (e?.name) drawNamePill(ctx, e.name, e.x, e.y - _r - 18, '#ff7b7b');
+      drawFloatingHpBar(ctx, e.x, e.y + _r + 8, _r * 1.9, e.hp, e.maxHp, '#ff4d6d');
+      return;
+    }
+  }
+  if (!e?.isBoss) {
+    drawEnemyToken(ctx, e, time);
+    return;
+  }
+
   ctx.save();
   ctx.translate(e.x, e.y);
 

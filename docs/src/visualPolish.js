@@ -169,3 +169,130 @@ export function drawCharacterMedallion(ctx, key, x, y, radius, ringColor = '#f4c
   ctx.restore();
   return true;
 }
+export function drawHeroAimChevron(ctx, x, y, radius, angle = 0, color = '#ffe082') {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2;
+  const dist = radius + 9;
+  ctx.beginPath();
+  ctx.moveTo(dist + 7, 0);
+  ctx.lineTo(dist - 2, -5);
+  ctx.lineTo(dist + 1, 0);
+  ctx.lineTo(dist - 2, 5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+export function drawFloatingHpBar(ctx, x, y, width, hp, maxHp, fill = '#ff4d6d') {
+  const ratio = Math.max(0, Math.min(1, (hp || 0) / Math.max(1, maxHp || 1)));
+  const h = 5;
+  ctx.save();
+  ctx.fillStyle = 'rgba(10, 8, 16, 0.85)';
+  ctx.strokeStyle = 'rgba(255, 214, 140, 0.45)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  if (ctx.roundRect) {
+    ctx.roundRect(x - width / 2, y, width, h, 3);
+  } else {
+    ctx.rect(x - width / 2, y, width, h);
+  }
+  ctx.fill();
+  ctx.stroke();
+
+  if (ratio > 0) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    if (ctx.roundRect) {
+      ctx.roundRect(x - width / 2 + 1, y + 1, Math.max(2, (width - 2) * ratio), h - 2, 2);
+    } else {
+      ctx.rect(x - width / 2 + 1, y + 1, Math.max(2, (width - 2) * ratio), h - 2);
+    }
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+export function drawEnemyToken(ctx, e, t = 0) {
+  const r = Math.max(15, Math.min(22, (e.radius || 16) + 2));
+  const bob = Math.sin(t * 4.5 + e.x * 0.04) * 1.8;
+  const isArcher = String(e.type || '').toLowerCase().includes('arch') || String(e.type || '').toLowerCase().includes('range');
+  const rimColor = isArcher ? '#c084fc' : '#ff595e';
+  const eyeColor = isArcher ? '#f0abfc' : '#ffbe0b';
+
+  ctx.save();
+  // Soft ground shadow
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.46)';
+  ctx.beginPath();
+  ctx.ellipse(e.x, e.y + r * 0.9, r * 0.85, r * 0.34, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.translate(e.x, e.y + bob);
+
+  // Subtle crimson/violet threat aura
+  const halo = ctx.createRadialGradient(0, 0, r * 0.55, 0, 0, r * 1.45);
+  halo.addColorStop(0, rimColor);
+  halo.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.globalAlpha = 0.25;
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 1.45, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  // Obsidian medallion disc
+  const disc = ctx.createRadialGradient(-r * 0.25, -r * 0.35, 2, 0, 0, r);
+  disc.addColorStop(0, '#3a223d');
+  disc.addColorStop(0.65, '#19101f');
+  disc.addColorStop(1, '#0b0710');
+  ctx.fillStyle = disc;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Stylized armored warrior helm & horns silhouette inside disc
+  ctx.fillStyle = '#09060c';
+  ctx.strokeStyle = 'rgba(235, 195, 120, 0.55)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.55, r * 0.45);
+  ctx.lineTo(-r * 0.48, -r * 0.15);
+  ctx.lineTo(-r * 0.68, -r * 0.62);
+  ctx.lineTo(-r * 0.22, -r * 0.35);
+  ctx.lineTo(0, -r * 0.6);
+  ctx.lineTo(r * 0.22, -r * 0.35);
+  ctx.lineTo(r * 0.68, -r * 0.62);
+  ctx.lineTo(r * 0.48, -r * 0.15);
+  ctx.lineTo(r * 0.55, r * 0.45);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Glowing visor eyes
+  ctx.fillStyle = eyeColor;
+  ctx.beginPath();
+  ctx.ellipse(-r * 0.2, -r * 0.04, 2.8, 1.5, 0.2, 0, Math.PI * 2);
+  ctx.ellipse(r * 0.2, -r * 0.04, 2.8, 1.5, -0.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Metallic double rim
+  ctx.strokeStyle = 'rgba(10, 6, 14, 0.92)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = rimColor;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.restore();
+
+  // Floating HP bar
+  drawFloatingHpBar(ctx, e.x, e.y - r - 11, 32, e.hp, e.maxHp, rimColor);
+}
