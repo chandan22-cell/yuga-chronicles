@@ -1,3 +1,8 @@
+export const WEAPON_LOADOUTS = [
+  { id: 'bow', name: 'Celestial Bow', desc: 'Fast volleys · Balanced range & damage', hpBonus: 0, dmgMult: 1.0, fireRate: 1.0, critBonus: 0, meleeMult: 1.0 },
+  { id: 'gada', name: 'Vajra-Gada', desc: '+40 Max HP · Heavy shockwave melee', hpBonus: 40, dmgMult: 0.92, fireRate: 0.85, critBonus: 0.05, meleeMult: 1.55 },
+  { id: 'khadga', name: 'Asi-Khadga', desc: '+18% Crit · Rapid blade combos', hpBonus: 10, dmgMult: 1.08, fireRate: 1.22, critBonus: 0.18, meleeMult: 1.32 }
+];
 export const UPGRADES = [
   { id: 'maxHp', name: 'Prana Vayu', desc: '+25 Max HP per rank', baseCost: 40, maxRank: 5, perRank: 25 },
   { id: 'damage', name: 'Astra Mastery', desc: '+15% Bow & Melee Damage', baseCost: 50, maxRank: 5, perRank: 0.15 },
@@ -15,6 +20,7 @@ export const YUGA_CAMPAIGNS = {
     companion: { name: 'Hanuman', role: 'Vayuputra · Gada Vanguard', color: '#f97316', aura: '#fde047' },
     subtitle: 'Dandaka to Lanka — Uphold Dharma against Maya and Tyranny',
     bgImage: './assets/treta_scene.png',
+    portrait: './assets/rama_portrait.png',
     accent: '#f59e0b',
     heroColor: '#fbbf24',
     skinColor: '#38bdf8',
@@ -96,6 +102,7 @@ export const YUGA_CAMPAIGNS = {
     companion: { name: 'Shri Krishna', role: 'Parthasarathi · Sudarshana Guard', color: '#38bdf8', aura: '#fef08a' },
     subtitle: 'Kurukshetra — Pierce Illusion and Stand Beyond Attachment',
     bgImage: './assets/dvapara_scene.png',
+    portrait: './assets/arjuna_portrait.png',
     accent: '#38bdf8',
     heroColor: '#60a5fa',
     skinColor: '#e2e8f0',

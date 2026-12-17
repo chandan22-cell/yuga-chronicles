@@ -1,4 +1,4 @@
-import { YUGA_CAMPAIGNS } from './combatData.js';
+import { YUGA_CAMPAIGNS, WEAPON_LOADOUTS } from './combatData.js';
 import { drawArenaFloor, drawHero, drawCompanion, drawEnemy, drawMeleeArc } from './renderer.js';
 
 export class YugaGame {
@@ -65,13 +65,15 @@ export class YugaGame {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  start(yugaId, upgrades, endless = false) {
+  start(yugaId, upgrades, endless = false, weaponId = 'bow') {
     this.resize();
     this.campaign = YUGA_CAMPAIGNS[yugaId];
     this.endless = endless;
     this.bgImg.src = this.campaign.bgImage;
 
-    const maxHp = 120 + (upgrades.maxHp || 0) * 25;
+    const loadout = WEAPON_LOADOUTS.find(w => w.id === weaponId) || WEAPON_LOADOUTS[0];
+    this.loadout = loadout;
+    const maxHp = 120 + (upgrades.maxHp || 0) * 25 + loadout.hpBonus;
     this.player = {
       x: this.w / 2,
       y: this.h * 0.65,
@@ -83,11 +85,12 @@ export class YugaGame {
       tapasRegenMult: 1 + (upgrades.tapasRegen || 0) * 0.25,
       baseSpeed: 268,
       speedMult: 1,
-      damageMult: 1 + (upgrades.damage || 0) * 0.15,
-      fireRateMult: 1,
+      damageMult: (1 + (upgrades.damage || 0) * 0.15) * loadout.dmgMult,
+      meleeMult: loadout.meleeMult,
+      fireRateMult: loadout.fireRate,
       multishot: 1 + (upgrades.multishot || 0),
       pierce: 0,
-      critChance: 0.14,
+      critChance: 0.14 + loadout.critBonus,
       parryHeal: 0,
       dashCdMax: Math.max(0.4, 1.05 * (1 - (upgrades.dashCd || 0) * 0.12)),
       dashCd: 0,
@@ -241,7 +244,7 @@ export class YugaGame {
       const ang = Math.atan2(e.y - p.y, e.x - p.x);
       const diff = Math.abs(Math.atan2(Math.sin(ang - p.angle), Math.cos(ang - p.angle)));
       if (dist <= range + e.radius && (heavy || diff <= 1.2)) {
-        const dmg = Math.round((heavy ? 84 : 44) * p.damageMult);
+        const dmg = Math.round((heavy ? 84 : 44) * p.damageMult * (p.meleeMult || 1));
         this.damageEnemy(e, dmg, heavy, heavy ? 'GADA SMASH!' : null);
         e.x += Math.cos(ang) * (heavy ? 58 : 26);
         e.y += Math.sin(ang) * (heavy ? 58 : 26);
@@ -638,9 +641,7 @@ export class YugaGame {
           const story = this.campaign.storyBeats[this.stageIdx % this.campaign.storyBeats.length];
           this.cb.onChooseBoon(this.campaign.boons, story);
         } else {
-          this.running = false;
-          this.sound.playShankha();
-          this.cb.onVictory(this.score, this.punyaEarned + 140);
+          this.running = false; if (this.sound.setBossMode) this.sound.setBossMode(false); this.sound.playShankha(); this.cb.onVictory(this.score, this.punyaEarned + 140);
         }
       }
     }
@@ -664,14 +665,14 @@ export class YugaGame {
     this.sound.playHit(false);
     this.spawnBurst(p.x, p.y, '#ef4444', 12);
     if (p.hp <= 0) {
-      this.running = false;
-      this.cb.onGameOver(this.score, this.punyaEarned);
+      this.running = false; if (this.sound.setBossMode) this.sound.setBossMode(false); this.cb.onGameOver(this.score, this.punyaEarned);
     }
   }
 
   getHudState() {
     const p = this.player;
     const boss = this.enemies.find((e) => e.isBoss);
+    if (this.sound && this.sound.setBossMode) this.sound.setBossMode(!!boss);
     const stageName = this.endless
       ? `Endless Yuddha · Wave ${this.endlessWave}`
       : `${this.campaign.stages[this.stageIdx].name} (${this.waveIdx + 1}/${this.campaign.stages[this.stageIdx].waves || 1})`;

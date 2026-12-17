@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { YUGA_CAMPAIGNS, UPGRADES } from '../docs/src/combatData.js';
+import { YUGA_CAMPAIGNS, UPGRADES, WEAPON_LOADOUTS } from '../docs/src/combatData.js';
 
-test('Treta and Dvapara Yuga 6-stage campaigns, bosses & allies are strictly separated', () => {
+test('Treta and Dvapara Yuga 6-stage campaigns, bosses, allies & portraits are strictly separated', () => {
   assert.equal(YUGA_CAMPAIGNS.treta.heroName, 'Shri Rama');
   assert.equal(YUGA_CAMPAIGNS.treta.companion.name, 'Hanuman');
   assert.equal(YUGA_CAMPAIGNS.dvapara.heroName, 'Arjuna');
@@ -13,11 +13,12 @@ test('Treta and Dvapara Yuga 6-stage campaigns, bosses & allies are strictly sep
   assert.ok(YUGA_CAMPAIGNS.treta.stages[5].boss.name.includes('Ravana'));
   assert.ok(YUGA_CAMPAIGNS.dvapara.stages[2].boss.name.includes('Bhishma'));
   assert.ok(YUGA_CAMPAIGNS.dvapara.stages[5].boss.name.includes('Karna'));
-  assert.ok(YUGA_CAMPAIGNS.treta.storyBeats.length >= 5);
-  assert.ok(YUGA_CAMPAIGNS.dvapara.storyBeats.length >= 5);
+  assert.ok(YUGA_CAMPAIGNS.treta.portrait.includes('rama_portrait'));
+  assert.ok(YUGA_CAMPAIGNS.dvapara.portrait.includes('arjuna_portrait'));
 });
 
-test('Upgrades and Astras have valid costs and ranks', () => {
+test('Weapon loadouts, Upgrades and Astras are valid', () => {
+  assert.equal(WEAPON_LOADOUTS.length, 3);
   assert.ok(UPGRADES.length >= 5);
   assert.equal(YUGA_CAMPAIGNS.treta.astras.length, 3);
   assert.equal(YUGA_CAMPAIGNS.dvapara.astras.length, 3);

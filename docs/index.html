@@ -97,6 +97,17 @@
       height: 58px; border-radius: 50%; border: 2px solid rgba(251,191,36,0.55);
       background: rgba(24,24,27,0.82); color: #fef08a; font-weight: 700; font-size: 11px;
     }
+    .loadout-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 4px; }
+    .loadout-chip {
+      background: rgba(24,24,27,0.92); border: 1.5px solid #3f3f46; border-radius: 10px;
+      padding: 8px 12px; cursor: pointer; color: #e4e4e7; text-align: left; flex: 1; min-width: 175px;
+    }
+    .loadout-chip.active { border-color: #fbbf24; background: rgba(245,158,11,0.16); }
+    .hud-portrait {
+      width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
+      border: 2px solid #fbbf24; background: #18181b; flex-shrink: 0;
+    }
+    .bars-wrap { display: flex; align-items: center; gap: 10px; }
   </style>
 </head>
 <body>
@@ -109,7 +120,9 @@
   <!-- HUD -->
   <div id="hud" class="hidden">
     <div class="hud-top">
-      <div class="bars">
+      <div class="bars bars-wrap">
+        <img id="hudPortrait" class="hud-portrait" src="./assets/rama_portrait.png" alt="Hero" onerror="this.style.display='none'" />
+        <div style="flex:1;">
         <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
           <span>PRANA (HP)</span><span id="hpText">120/120</span>
         </div>
@@ -118,8 +131,7 @@
           <span>TAPAS</span><span id="tapasText">100</span>
         </div>
         <div class="bar-track"><div id="tapasFill" class="bar-fill-tapas" style="width:100%"></div></div>
-        <div style="font-size:11px;color:#fbbf24;margin-top:6px;">Ally: <b id="allyText"></b></div>
-      </div>
+        <div style="font-size:11px;color:#fbbf24;margin-top:6px;">Ally: <b id="allyText"></b></div></div></div>
 
       <div class="hud-center">
         <div id="stageLabel" class="cinzel" style="font-size:15px;color:#fbbf24;font-weight:800;"></div>
@@ -188,6 +200,8 @@
         </div>
       </div>
 
+      <div style="font-size:12px;color:#fbbf24;font-weight:700;margin-top:6px;" class="cinzel">Choose Weapon Loadout</div>
+      <div id="loadoutRow" class="loadout-row"></div>
       <div class="btn-row">
         <button id="playCampaignBtn" class="btn">Play 6-Stage Campaign</button>
         <button id="playEndlessBtn" class="btn-ghost">Endless Yuddha Mode</button>
@@ -231,7 +245,7 @@
   </div>
 
   <script type="module">
-    import { UPGRADES } from './src/combatData.js';
+    import { UPGRADES, WEAPON_LOADOUTS, YUGA_CAMPAIGNS } from './src/combatData.js';
     import { SoundEngine } from './src/audio.js';
     import { YugaGame } from './src/gameEngine.js';
 
@@ -241,6 +255,7 @@
 
     let save = loadSave();
     let selectedYuga = 'treta';
+    let selectedWeapon = 'bow';
     let touchVisible = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
     const sound = new SoundEngine();
 
@@ -371,12 +386,26 @@
       }
     });
 
+    const renderLoadouts = () => {
+      const row = $('loadoutRow');
+      if (!row) return;
+      row.innerHTML = '';
+      WEAPON_LOADOUTS.forEach((w) => {
+        const btn = document.createElement('button');
+        btn.className = 'loadout-chip' + (w.id === selectedWeapon ? ' active' : '');
+        btn.innerHTML = `<b style="color:#fbbf24;">${w.name}</b><div style="font-size:11px;color:#a1a1aa;margin-top:2px;">${w.desc}</div>`;
+        btn.onclick = () => { selectedWeapon = w.id; renderLoadouts(); };
+        row.appendChild(btn);
+      });
+    };
+    renderLoadouts();
     const launch = (endless) => {
       $('titleOverlay').classList.add('hidden');
       showTitleVisuals(false);
       $('hud').classList.remove('hidden');
       if (touchVisible) $('touchControls').classList.remove('hidden');
-      game.start(selectedYuga, save.upgrades, endless);
+      const hpImg = hudPortrait; if (hpImg) { hpImg.style.display='block'; hpImg.src = YUGA_CAMPAIGNS[selectedYuga].portrait; }
+      game.start(selectedYuga, save.upgrades, endless, selectedWeapon);
     };
     $('playCampaignBtn').onclick = () => launch(false);
     $('playEndlessBtn').onclick = () => launch(true);

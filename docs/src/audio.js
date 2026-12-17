@@ -3,6 +3,10 @@ export class SoundEngine {
     this.ctx = null;
     this.muted = false;
     this.droneOsc = null;
+    this.droneGain = null;
+    this.beatTimer = null;
+    this.beatStep = 0;
+    this.bossMode = false;
   }
 
   init() {
@@ -18,9 +22,13 @@ export class SoundEngine {
   toggleMute() {
     this.muted = !this.muted;
     if (this.droneGain && this.ctx) {
-      this.droneGain.gain.setTargetAtTime(this.muted ? 0 : 0.035, this.ctx.currentTime, 0.1);
+      this.droneGain.gain.setTargetAtTime(this.muted ? 0 : 0.032, this.ctx.currentTime, 0.1);
     }
     return this.muted;
+  }
+
+  setBossMode(active) {
+    this.bossMode = !!active;
   }
 
   startDrone() {
@@ -28,7 +36,7 @@ export class SoundEngine {
     if (!this.ctx || this.droneOsc) return;
     const now = this.ctx.currentTime;
     this.droneGain = this.ctx.createGain();
-    this.droneGain.gain.setValueAtTime(this.muted ? 0 : 0.035, now);
+    this.droneGain.gain.setValueAtTime(this.muted ? 0 : 0.032, now);
     this.droneGain.connect(this.ctx.destination);
 
     [110, 164.81, 220].forEach((freq, i) => {
@@ -37,12 +45,57 @@ export class SoundEngine {
       osc.frequency.setValueAtTime(freq, now);
       const filter = this.ctx.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(320, now);
+      filter.frequency.setValueAtTime(300, now);
       osc.connect(filter);
       filter.connect(this.droneGain);
       osc.start();
       if (i === 0) this.droneOsc = osc;
     });
+
+    this.startBattleBeat();
+  }
+
+  startBattleBeat() {
+    if (this.beatTimer) return;
+    const tick = () => {
+      if (!this.muted && this.ctx && this.ctx.state === 'running') {
+        const now = this.ctx.currentTime;
+        const step = this.beatStep % 8;
+        // Dha-Dhin-Na-Tin rhythmic pulse (faster/deeper in Boss Mode)
+        const isDha = step === 0 || step === 4;
+        const isAccent = this.bossMode && (step === 2 || step === 6);
+        if (isDha || isAccent) {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(this.bossMode ? 115 : 98, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+          gain.gain.setValueAtTime(isDha ? (this.bossMode ? 0.11 : 0.065) : 0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        }
+        // Subtle tabla rim / manjira chime
+        if (step % 2 === 1) {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(this.bossMode ? 620 : 480, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.05);
+          gain.gain.setValueAtTime(0.025, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        }
+        this.beatStep += 1;
+      }
+      this.beatTimer = setTimeout(tick, this.bossMode ? 190 : 255);
+    };
+    tick();
   }
 
   playBow() {
