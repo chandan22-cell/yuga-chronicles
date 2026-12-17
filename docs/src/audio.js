@@ -210,3 +210,25 @@ export class SoundEngine {
     osc.stop(now + 1.15);
   }
 }
+// Backwards-compatible singleton for 3D Arena (world3d.js)
+const _sharedEngine = new SoundEngine();
+export const yugaAudio = new Proxy(_sharedEngine, {
+  get(target, prop) {
+    if (prop in target) {
+      const val = target[prop];
+      return typeof val === 'function' ? val.bind(target) : val;
+    }
+    const aliases = {
+      toggle: 'toggleMute',
+      playArrow: 'playBow',
+      playConch: 'playShankha',
+      playSfx: 'playHit',
+      startAmbience: 'startDrone',
+      unlock: 'init'
+    };
+    if (aliases[prop] && typeof target[aliases[prop]] === 'function') {
+      return target[aliases[prop]].bind(target);
+    }
+    return () => {};
+  }
+});
