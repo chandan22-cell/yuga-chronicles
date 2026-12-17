@@ -56,6 +56,11 @@ export class YugaGame {
   setTouchMove(dx, dy) { this.touchMove.x = dx; this.touchMove.y = dy; }
   setTouchFire(active) { this.touchFire = active; }
 
+  triggerShake(mag = 6, duration = 0.14) {
+    this.shakeMag = Math.max(this.shakeMag || 0, mag);
+    this.shakeTime = Math.max(this.shakeTime || 0, duration);
+  }
+
   resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.w = window.innerWidth;
@@ -66,7 +71,9 @@ export class YugaGame {
   }
 
   start(yugaId, upgrades, endless = false, weaponId = 'bow') {
-        this.resize();
+        this.shakeMag = 0;
+    this.shakeTime = 0;
+    this.resize();
     if (typeof window !== 'undefined') {
       window.addEventListener('beforeprint', () => this.resize());
       window.addEventListener('orientationchange', () => this.resize());
@@ -234,7 +241,7 @@ export class YugaGame {
 
     const range = heavy ? 140 : 108;
     this.slashes.push({ x: p.x, y: p.y, angle: p.angle, radius: range * 0.74, heavy, life: 0.18, maxLife: 0.18 });
-    this.sound.playHit(heavy);
+    this.sound.playHit(heavy); this.triggerShake(4, 0.08);
     if (heavy) {
       this.spawnRing(p.x, p.y, 138, '#fde047', 0.3);
       this.spawnBurst(p.x + Math.cos(p.angle) * 60, p.y + Math.sin(p.angle) * 60, '#fde047', 16);
@@ -297,7 +304,7 @@ export class YugaGame {
     if (!astra || p.astraCds[idx] > 0 || p.tapas < astra.cost) return;
     p.tapas -= astra.cost;
     p.astraCds[idx] = astra.cd;
-    this.sound.playAstra();
+    this.sound.playAstra(); this.triggerShake(11, 0.24);
     this.shake = Math.max(this.shake, 11);
 
     if (idx === 0) {
@@ -449,6 +456,7 @@ export class YugaGame {
   }
 
   update(dt) {
+    if (this.shakeTime > 0) { this.shakeTime = Math.max(0, this.shakeTime - dt); if (this.shakeTime === 0) this.shakeMag = 0; }
     const p = this.player;
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 28);
     if (this.comboTimer > 0) {
@@ -623,7 +631,7 @@ export class YugaGame {
       b.y += b.vy * dt;
       const dist = Math.hypot(b.x - p.x, b.y - p.y);
       if (dist <= p.radius + b.r + 16 && p.parryTimer > 0) {
-        this.sound.playParry();
+        this.sound.playParry(); this.triggerShake(7, 0.14);
         this.hitStop = 0.045;
         this.spawnBurst(b.x, b.y, '#fef08a', 14);
         if (p.parryHeal > 0) p.hp = Math.min(p.maxHp, p.hp + p.parryHeal);
