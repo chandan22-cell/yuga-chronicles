@@ -66,7 +66,15 @@ export class YugaGame {
   }
 
   start(yugaId, upgrades, endless = false, weaponId = 'bow') {
-    this.resize();
+        this.resize();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('beforeprint', () => this.resize());
+      window.addEventListener('orientationchange', () => this.resize());
+    }
+    if (typeof ResizeObserver !== 'undefined' && this.canvas) {
+      this._ro = new ResizeObserver(() => this.resize());
+      this._ro.observe(this.canvas);
+    }
     this.campaign = YUGA_CAMPAIGNS[yugaId];
     this.endless = endless;
     this.bgImg.src = this.campaign.bgImage;
