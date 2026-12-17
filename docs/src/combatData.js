@@ -17,7 +17,7 @@ export const YUGA_CAMPAIGNS = {
     title: 'Treta Yuga · Ramayana',
     heroName: 'Shri Rama',
     heroTitle: 'Kodanda-Pani',
-    companion: { name: 'Hanuman', role: 'Vayuputra · Gada Vanguard', color: '#f97316', aura: '#fde047' },
+    companion: { name: 'Hanuman', role: 'Vayuputra · Gada Vanguard', portrait: './assets/hanuman_portrait.png', color: '#f97316', aura: '#fde047' },
     subtitle: 'Dandaka to Lanka — Uphold Dharma against Maya and Tyranny',
     bgImage: './assets/treta_scene.png',
     portrait: './assets/rama_portrait.png',
@@ -50,7 +50,7 @@ export const YUGA_CAMPAIGNS = {
       {
         name: 'Golden Citadel of Lanka',
         boss: {
-          name: 'Ravana · Dashanana',
+          name: 'Ravana · Dashanana', portrait: './assets/ravana_portrait.png',
           title: 'Lord of Lanka',
           hp: 1650,
           speed: 108,
@@ -99,7 +99,7 @@ export const YUGA_CAMPAIGNS = {
     title: 'Dvapara Yuga · Mahabharata',
     heroName: 'Arjuna',
     heroTitle: 'Gandiva-Dhari',
-    companion: { name: 'Shri Krishna', role: 'Parthasarathi · Sudarshana Guard', color: '#38bdf8', aura: '#fef08a' },
+    companion: { name: 'Shri Krishna', role: 'Parthasarathi · Sudarshana Guard', portrait: './assets/krishna_portrait.png', color: '#38bdf8', aura: '#fef08a' },
     subtitle: 'Kurukshetra — Pierce Illusion and Stand Beyond Attachment',
     bgImage: './assets/dvapara_scene.png',
     portrait: './assets/arjuna_portrait.png',
@@ -132,7 +132,7 @@ export const YUGA_CAMPAIGNS = {
       {
         name: 'Heart of Kurukshetra',
         boss: {
-          name: 'Karna · Radheya',
+          name: 'Karna · Radheya', portrait: './assets/karna_portrait.png',
           title: 'Wielder of Vijaya',
           hp: 1750,
           speed: 118,

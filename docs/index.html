@@ -131,14 +131,12 @@
           <span>TAPAS</span><span id="tapasText">100</span>
         </div>
         <div class="bar-track"><div id="tapasFill" class="bar-fill-tapas" style="width:100%"></div></div>
-        <div style="font-size:11px;color:#fbbf24;margin-top:6px;">Ally: <b id="allyText"></b></div></div></div>
+        <div style="font-size:11px;color:#fbbf24;margin-top:6px;"><span style="display:inline-flex;align-items:center;gap:6px;vertical-align:middle;"><img id="allyPortrait" src="" alt="Ally" style="width:20px;height:20px;border-radius:50%;object-fit:cover;border:1px solid #fbbf24;display:none;" onerror="this.style.display='none'" />Ally: <b id="allyText"></b></span></div></div></div>
 
       <div class="hud-center">
         <div id="stageLabel" class="cinzel" style="font-size:15px;color:#fbbf24;font-weight:800;"></div>
-        <div id="bossBox" class="boss-bar hidden">
-          <div id="bossName" class="cinzel" style="font-size:12px;color:#fca5a5;"></div>
-          <div class="bar-track"><div id="bossFill" class="bar-fill-hp" style="width:100%"></div></div>
-        </div>
+        <div id="bossBox" class="boss-bar hidden" style="display:flex;align-items:center;gap:10px;"><img id="bossPortrait" src="" alt="Boss" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #dc2626;display:none;" onerror="this.style.display='none'" /><div style="flex:1;"><div id="bossName" class="cinzel" style="font-size:12px;color:#fca5a5;"></div>
+          <div class="bar-track"><div id="bossFill" class="bar-fill-hp" style="width:100%"></div></div></div></div>
       </div>
 
       <div style="text-align:right;pointer-events:auto;">
@@ -317,7 +315,7 @@
         $('hpFill').style.width = `${(h.hp / h.maxHp) * 100}%`;
         $('tapasText').textContent = h.tapas;
         $('tapasFill').style.width = `${(h.tapas / h.maxTapas) * 100}%`;
-        $('allyText').textContent = h.companionName;
+        allyText.textContent = h.companionName; const ap = allyPortrait; if (ap && h.companionPortrait) { ap.style.display = 'inline-block'; ap.src = h.companionPortrait; }
         $('stageLabel').textContent = h.stageName;
         $('scoreText').textContent = h.score;
         $('comboText').textContent = h.combo > 1 ? `${h.combo}x COMBO` : '';

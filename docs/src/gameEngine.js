@@ -207,7 +207,7 @@ export class YugaGame {
       type: 'boss',
       name: bossDef.name,
       title: bossDef.title,
-      isMiniBoss: !!bossDef.isMiniBoss,
+      isMiniBoss: !!bossDef.isMiniBoss, portrait: bossDef.portrait || '',
       x: this.w / 2, y: 135,
       hp: bossDef.hp, maxHp: bossDef.hp,
       speed: bossDef.speed, radius: bossDef.radius, color: bossDef.color,
@@ -695,9 +695,9 @@ export class YugaGame {
       hp: Math.ceil(p.hp), maxHp: p.maxHp,
       tapas: Math.floor(p.tapas), maxTapas: p.maxTapas,
       score: this.score, combo: this.combo, punya: this.punyaEarned,
-      stageName, companionName: this.companion.name,
+      stageName, companionName: this.companion.name, companionPortrait: this.campaign.companion.portrait || '',
       astraCds: p.astraCds, astras: this.campaign.astras,
-      boss: boss ? { name: boss.name, title: boss.title, hp: boss.hp, maxHp: boss.maxHp } : null
+      boss: boss ? { name: boss.name, title: boss.title, hp: boss.hp, maxHp: boss.maxHp, portrait: boss.portrait || '' } : null
     };
   }
 
