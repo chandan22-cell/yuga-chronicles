@@ -36,7 +36,7 @@ export const YUGA_CAMPAIGNS = {
       {
         name: 'Nikumbhila Grove',
         boss: {
-          name: 'Indrajit · Meghanada',
+          name: 'Indrajit · Meghanada',, portrait: './assets/indrajit_portrait.png'
           title: 'Master of Maya',
           hp: 950,
           speed: 125,
@@ -118,7 +118,7 @@ export const YUGA_CAMPAIGNS = {
       {
         name: 'Line of the Grandsire',
         boss: {
-          name: 'Bhishma Pitamaha',
+          name: 'Bhishma Pitamaha',, portrait: './assets/bhishma_portrait.png'
           title: 'Vow-Bound Devavrata',
           hp: 1050,
           speed: 100,

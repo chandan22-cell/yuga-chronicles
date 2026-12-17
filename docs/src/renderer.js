@@ -1,3 +1,4 @@
+import { preloadPortraits, resolvePortraitKey, drawWarmBrazier, drawNamePill, drawCharacterMedallion } from './visualPolish.js';
 export function drawArenaFloor(ctx, w, h, time, yugaId) {
   const cx = w / 2;
   const cy = h / 2 + 24;
@@ -291,7 +292,8 @@ export function drawCompanion(ctx, comp, yugaId, time) {
   ctx.font = '700 9px Cinzel, serif';
   ctx.fillStyle = comp.aura;
   ctx.textAlign = 'center';
-  ctx.fillText(comp.name, 0, -40);
+  { const _pk = resolvePortraitKey(comp.name); const _mt = (typeof performance !== 'undefined' ? performance.now() : Date.now()) * 0.001; if (_pk) drawCharacterMedallion(ctx, _pk, 0, -4, 21, comp.color || '#f4c55b', _mt); }
+    drawNamePill(ctx, comp.name, 0, -34, comp.color || '#f4c55b');
   ctx.restore();
 }
 
