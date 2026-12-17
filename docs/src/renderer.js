@@ -19,12 +19,6 @@ export function drawArenaFloor(ctx, w, h, time, yugaId) {
     ctx.arc(x, y, 160, 0, Math.PI * 2);
     ctx.fill();
 
-    // Brazier flame core
-    ctx.fillStyle = yugaId === 'treta' ? '#fde047' : '#bae6fd';
-    ctx.globalAlpha = 0.7;
-    ctx.beginPath();
-    ctx.arc(x, y, 4 + Math.sin(time * 9 + i) * 1.2, 0, Math.PI * 2);
-    ctx.fill();
     ctx.globalAlpha = 1;
   });
 
@@ -52,6 +46,12 @@ export function drawArenaFloor(ctx, w, h, time, yugaId) {
     ctx.stroke();
   }
   ctx.restore();
+
+  preloadPortraits();
+  drawWarmBrazier(ctx, 58, 132, time, 0.95);
+  drawWarmBrazier(ctx, w - 58, 132, time, 0.95);
+  drawWarmBrazier(ctx, 58, h - 96, time, 1.08);
+  drawWarmBrazier(ctx, w - 58, h - 96, time, 1.08);
 }
 
 export function drawHero(ctx, p, campaign, time) {
@@ -200,6 +200,8 @@ export function drawHero(ctx, p, campaign, time) {
   }
 
   ctx.restore();
+
+  { const _hk = resolvePortraitKey(campaign?.heroName || ''); if (_hk) { drawCharacterMedallion(ctx, _hk, p.x, p.y - 4, 24, '#ffd166', time); } }
 }
 
 export function drawCompanion(ctx, comp, yugaId, time) {
@@ -407,6 +409,8 @@ export function drawEnemy(ctx, e, time) {
     ctx.fillStyle = '#ef4444';
     ctx.fillRect(e.x - bw / 2, e.y - e.radius - 20, bw * Math.max(0, e.hp / e.maxHp), 4);
   }
+
+  { const _ek = resolvePortraitKey(e?.name || ''); if (_ek || e?.isBoss) { const _r = e?.isBoss ? 32 : 24; if (_ek) { drawCharacterMedallion(ctx, _ek, e.x, e.y - 4, _r, '#ff6b6b', time); } if (e?.name) { drawNamePill(ctx, e.name, e.x, e.y - _r - 18, '#ff7b7b'); } } }
 }
 
 export function drawMeleeArc(ctx, slash) {
