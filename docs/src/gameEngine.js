@@ -1,5 +1,5 @@
 import { YUGA_CAMPAIGNS } from './combatData.js';
-import { drawHero, drawCompanion, drawEnemy, drawMeleeArc } from './renderer.js';
+import { drawArenaFloor, drawHero, drawCompanion, drawEnemy, drawMeleeArc } from './renderer.js';
 
 export class YugaGame {
   constructor(canvas, sound, callbacks) {
@@ -9,7 +9,7 @@ export class YugaGame {
     this.cb = callbacks;
 
     this.keys = {};
-    this.mouse = { x: 0, y: 0, down: false };
+    this.mouse = { x: 0, y: 0, down: false, active: false };
     this.touchMove = { x: 0, y: 0 };
     this.touchFire = false;
     this.running = false;
@@ -40,7 +40,7 @@ export class YugaGame {
     this.canvas.addEventListener('mousemove', (e) => {
       const r = this.canvas.getBoundingClientRect();
       this.mouse.x = e.clientX - r.left;
-      this.mouse.y = e.clientY - r.top;
+      this.mouse.y = e.clientY - r.top; this.mouse.active = (this.mouse.y > 48);
     });
     this.canvas.addEventListener('mousedown', (e) => {
       if (!this.running || this.paused) return;
@@ -405,8 +405,8 @@ export class YugaGame {
       const d = Math.hypot(e.x - p.x, e.y - p.y);
       if (d < bestDist) { bestDist = d; target = e; }
     }
-    const goalX = target && this.campaign.id === 'treta' ? target.x - 42 : p.x - 54;
-    const goalY = target && this.campaign.id === 'treta' ? target.y : p.y + 18;
+    const goalX = target && this.campaign.id === 'treta' ? target.x - 68 : p.x - 74;
+    const goalY = target && this.campaign.id === 'treta' ? target.y + 16 : p.y + 26;
     c.x += (goalX - c.x) * Math.min(1, dt * 3.4);
     c.y += (goalY - c.y) * Math.min(1, dt * 3.4);
 
@@ -462,7 +462,7 @@ export class YugaGame {
     if (this.touchFire && this.enemies.length > 0) {
       const t = this.enemies[0];
       p.angle = Math.atan2(t.y - p.y, t.x - p.x);
-    } else if (this.mouse.x || this.mouse.y) {
+    } else if (this.mouse.active && this.mouse.y > 48) {
       p.angle = Math.atan2(this.mouse.y - p.y, this.mouse.x - p.x);
     }
 
@@ -581,6 +581,12 @@ export class YugaGame {
           }
         }
       }
+            // Soft separation so warriors never collapse into one blob
+      if (!e.isBoss && dist < e.radius + p.radius + 14 && dist > 0.1) {
+        const push = (e.radius + p.radius + 14 - dist) * 0.35;
+        e.x -= Math.cos(ang) * push;
+        e.y -= Math.sin(ang) * push;
+      }
       e.x = Math.max(30, Math.min(this.w - 30, e.x));
       e.y = Math.max(70, Math.min(this.h - 30, e.y));
     }
@@ -697,12 +703,7 @@ export class YugaGame {
       ctx.globalAlpha = 1;
     }
 
-    // Subtle Mandala ring
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.14)';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(this.w / 2, this.h / 2 + 20, Math.min(this.w, this.h) * 0.36, 0, Math.PI * 2);
-    ctx.stroke();
+    drawArenaFloor(ctx, this.w, this.h, time, this.campaign.id);
 
     this.aoes.forEach((a) => {
       ctx.strokeStyle = a.color;
@@ -786,7 +787,7 @@ export class YugaGame {
     });
     ctx.globalAlpha = 1;
 
-    if (this.mouse.x || this.mouse.y) {
+    if (this.mouse.active && this.mouse.y > 48) {
       ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
