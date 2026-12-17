@@ -17,6 +17,7 @@ export const YUGA_CAMPAIGNS = {
     bgImage: './assets/treta_scene.png',
     accent: '#f59e0b',
     heroColor: '#fbbf24',
+    skinColor: '#38bdf8',
     capeColor: '#ea580c',
     astras: [
       { key: '1', name: 'Agneyastra', cost: 30, cd: 5, color: '#f97316', desc: 'Explosive solar firestorm around cursor' },
@@ -26,6 +27,18 @@ export const YUGA_CAMPAIGNS = {
     stages: [
       { name: 'Dandaka Outskirts', waves: 2, enemies: ['rakshasa', 'archer'] },
       { name: 'Panchavati Ambush', waves: 2, enemies: ['rakshasa', 'archer', 'illusionist'] },
+      {
+        name: 'Nikumbhila Grove',
+        boss: {
+          name: 'Indrajit · Meghanada',
+          title: 'Master of Maya',
+          hp: 950,
+          speed: 125,
+          radius: 30,
+          color: '#a855f7',
+          isMiniBoss: true
+        }
+      },
       { name: 'Kishkindha Pass', waves: 3, enemies: ['rakshasa', 'brute', 'archer'] },
       { name: 'Lanka Outer Ramparts', waves: 3, enemies: ['brute', 'illusionist', 'archer'] },
       {
@@ -33,12 +46,20 @@ export const YUGA_CAMPAIGNS = {
         boss: {
           name: 'Ravana · Dashanana',
           title: 'Lord of Lanka',
-          hp: 1500,
-          speed: 105,
+          hp: 1650,
+          speed: 108,
           radius: 38,
-          color: '#dc2626'
+          color: '#dc2626',
+          isMiniBoss: false
         }
       }
+    ],
+    storyBeats: [
+      { speaker: 'Lakshmana', quote: 'Brother, the shadows of Dandaka stir with Maya. Keep your bow drawn—Dharma endures only through vigilance.' },
+      { speaker: 'Jatayu', quote: 'Wings broken or not, I stand in the path of adharma. Strike swift as Garuda before dusk consumes the ridge.' },
+      { speaker: 'Vibhishana', quote: 'Indrajit wields the veil of illusion. True sight belongs to the calm mind—parry his bolts and turn Maya upon itself.' },
+      { speaker: 'Agastya Muni', quote: 'Recite the Aditya Hridayam: the sun within never sets. Let every arrow carry steady resolve.' },
+      { speaker: 'Hanuman', quote: 'The golden gates of Lanka tremble! Stand firm, Prabhu—I shall shatter their vanguard with this Gada.' }
     ],
     boons: [
       {
@@ -77,6 +98,7 @@ export const YUGA_CAMPAIGNS = {
     bgImage: './assets/dvapara_scene.png',
     accent: '#38bdf8',
     heroColor: '#60a5fa',
+    skinColor: '#e2e8f0',
     capeColor: '#1d4ed8',
     astras: [
       { key: '1', name: 'Indrastra', cost: 30, cd: 5, color: '#38bdf8', desc: 'Lightning storm striking around cursor' },
@@ -86,6 +108,18 @@ export const YUGA_CAMPAIGNS = {
     stages: [
       { name: 'Kurukshetra Dawn', waves: 2, enemies: ['kshatriya', 'archer'] },
       { name: 'Chakravyuha Rim', waves: 2, enemies: ['kshatriya', 'archer', 'illusionist'] },
+      {
+        name: 'Line of the Grandsire',
+        boss: {
+          name: 'Bhishma Pitamaha',
+          title: 'Vow-Bound Devavrata',
+          hp: 1050,
+          speed: 100,
+          radius: 34,
+          color: '#e2e8f0',
+          isMiniBoss: true
+        }
+      },
       { name: 'Kaurava Vanguard', waves: 3, enemies: ['kshatriya', 'brute', 'archer'] },
       { name: 'Crimson Dusk', waves: 3, enemies: ['brute', 'illusionist', 'archer'] },
       {
@@ -93,12 +127,20 @@ export const YUGA_CAMPAIGNS = {
         boss: {
           name: 'Karna · Radheya',
           title: 'Wielder of Vijaya',
-          hp: 1600,
-          speed: 115,
+          hp: 1750,
+          speed: 118,
           radius: 36,
-          color: '#f59e0b'
+          color: '#f59e0b',
+          isMiniBoss: false
         }
       }
+    ],
+    storyBeats: [
+      { speaker: 'Shri Krishna', quote: 'You have a right to action alone, Partha, never to its fruits. Steady the Gandiva and enter the field.' },
+      { speaker: 'Shri Krishna', quote: 'The Chakravyuha turns on hesitation. Move like the wind of Vayu and strike where the formation opens.' },
+      { speaker: 'Bhishma Pitamaha', quote: 'Even bound by my vow, I bless your steady hand, grandson. Show Kurukshetra the resolve of a true Kshatriya.' },
+      { speaker: 'Shri Krishna', quote: 'When doubt clouds the eye, remember the eternal Self—unburnt by fire, unshaken by steel.' },
+      { speaker: 'Karna', quote: 'At last our chariots meet under the dying sun. Raise your Gandiva, Arjuna—let this dusk remember us both!' }
     ],
     boons: [
       {
