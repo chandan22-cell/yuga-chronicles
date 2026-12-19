@@ -1,4 +1,6 @@
-import { YUGA_CAMPAIGNS, WEAPON_LOADOUTS } from './combatData.js';
+import { YUGA_CAMPAIGNS, WEAPON_LOADOUTS, VYUHA_FORMATIONS } from './combatData.js';
+import { PLAYABLE_ROLES } from './gameState.js';
+import { DHARMA_CHAPTERS, applyDharmaChoice, computeSagaEnding } from './dharmaStories.js';
 import { drawArenaFloor, drawHero, drawCompanion, drawEnemy, drawMeleeArc } from './renderer.js';
 
 export class YugaGame {
@@ -28,11 +30,12 @@ export class YugaGame {
       this.keys[k] = true;
       if (!this.running || this.paused) return;
       if (k === ' ' || k === 'shift') { e.preventDefault(); this.tryDash(); }
-      if (k === 'k') this.tryParry();
+      if (k === 'k' || k === 'q') this.tryParry();
       if (k === 'f' || k === 'e') this.tryMelee();
       if (k === '1') this.tryAstra(0);
       if (k === '2') this.tryAstra(1);
       if (k === '3') this.tryAstra(2);
+      if (k === '4') this.tryUltimate();
     });
     window.addEventListener('keyup', (e) => {
       this.keys[e.key.toLowerCase()] = false;
@@ -40,7 +43,8 @@ export class YugaGame {
     this.canvas.addEventListener('mousemove', (e) => {
       const r = this.canvas.getBoundingClientRect();
       this.mouse.x = e.clientX - r.left;
-      this.mouse.y = e.clientY - r.top; this.mouse.active = (this.mouse.y > 48);
+      this.mouse.y = e.clientY - r.top;
+      this.mouse.active = (this.mouse.y > 48);
     });
     this.canvas.addEventListener('mousedown', (e) => {
       if (!this.running || this.paused) return;
@@ -70,25 +74,37 @@ export class YugaGame {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  start(yugaId, upgrades, endless = false, weaponId = 'bow') {
-        this.shakeMag = 0;
+  start(yugaId, upgrades, endless = false, weaponId = 'bow', roleId = null) {
+    this.shakeMag = 0;
     this.shakeTime = 0;
     this.resize();
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && !this._resizeBound) {
+      this._resizeBound = true;
       window.addEventListener('beforeprint', () => this.resize());
       window.addEventListener('orientationchange', () => this.resize());
     }
-    if (typeof ResizeObserver !== 'undefined' && this.canvas) {
+    if (typeof ResizeObserver !== 'undefined' && this.canvas && !this._ro) {
       this._ro = new ResizeObserver(() => this.resize());
       this._ro.observe(this.canvas);
     }
+
     this.campaign = YUGA_CAMPAIGNS[yugaId];
     this.endless = endless;
     this.bgImg.src = this.campaign.bgImage;
 
-    const loadout = WEAPON_LOADOUTS.find(w => w.id === weaponId) || WEAPON_LOADOUTS[0];
+    const roles = PLAYABLE_ROLES[yugaId] || PLAYABLE_ROLES.treta;
+    this.role = roles.find((r) => r.id === roleId) || roles[0];
+    this.effectiveCampaign = {
+      ...this.campaign,
+      heroName: this.role.name,
+      portrait: this.role.portrait
+    };
+
+    const loadout = WEAPON_LOADOUTS.find((w) => w.id === weaponId) || WEAPON_LOADOUTS[0];
     this.loadout = loadout;
-    const maxHp = 120 + (upgrades.maxHp || 0) * 25 + loadout.hpBonus;
+    const maxHp = this.role.maxHp + (upgrades.maxHp || 0) * 25 + loadout.hpBonus;
+    const parryRank = upgrades.parryMastery || 0;
+
     this.player = {
       x: this.w / 2,
       y: this.h * 0.65,
@@ -98,16 +114,17 @@ export class YugaGame {
       tapas: 100,
       maxTapas: 100,
       tapasRegenMult: 1 + (upgrades.tapasRegen || 0) * 0.25,
-      baseSpeed: 268,
+      baseSpeed: 270 * this.role.speedMult,
       speedMult: 1,
-      damageMult: (1 + (upgrades.damage || 0) * 0.15) * loadout.dmgMult,
-      meleeMult: loadout.meleeMult,
+      damageMult: (1 + (upgrades.damage || 0) * 0.15) * loadout.dmgMult * this.role.dmgMult,
+      meleeMult: loadout.meleeMult * this.role.meleeMult,
       fireRateMult: loadout.fireRate,
       multishot: 1 + (upgrades.multishot || 0),
       pierce: 0,
       critChance: 0.14 + loadout.critBonus,
-      parryHeal: 0,
-      dashCdMax: Math.max(0.4, 1.05 * (1 - (upgrades.dashCd || 0) * 0.12)),
+      parryHeal: parryRank * 5,
+      parryReflectMult: 1 + parryRank * 0.15,
+      dashCdMax: Math.max(0.38, 1.05 * (1 - (upgrades.dashCd || 0) * 0.12)),
       dashCd: 0,
       dashTimer: 0,
       dashDir: { x: 0, y: 0 },
@@ -123,7 +140,21 @@ export class YugaGame {
       walkPhase: 0,
       moving: false,
       astraCds: [0, 0, 0],
+      ultimateCd: 0,
+      ultimateTimer: 0,
       afterimages: []
+    };
+
+    this.karma = {
+      dharma: 50,
+      karuna: 50,
+      kshatra: 50,
+      maxTapas: 100,
+      tapas: 100,
+      maxHp: this.player.maxHp,
+      hp: this.player.hp,
+      flags: {},
+      choicesMade: []
     };
 
     this.companion = {
@@ -183,21 +214,52 @@ export class YugaGame {
       this.spawnBoss(stage.boss);
     } else {
       const count = 4 + this.stageIdx * 2 + this.waveIdx * 2;
+      const vyuha = stage.vyuha || 'wedge';
       for (let i = 0; i < count; i++) {
         const type = stage.enemies[i % stage.enemies.length];
-        this.spawnEnemy(type, 1 + this.stageIdx * 0.14);
+        const pos = this.getVyuhaSpawn(vyuha, i, count);
+        this.spawnEnemy(type, 1 + this.stageIdx * 0.14, pos);
+      }
+      const vMeta = VYUHA_FORMATIONS[vyuha];
+      if (vMeta) {
+        this.texts.push({ x: this.w / 2, y: 120, text: `${vMeta.name.toUpperCase()} FORMATION!`, color: '#fbbf24', size: 18, life: 1.8 });
       }
     }
     this.cb.onHud(this.getHudState());
   }
 
-  spawnEnemy(type, scale) {
-    const edge = Math.floor(Math.random() * 4);
+  getVyuhaSpawn(vyuha, i, total) {
+    const cx = this.w / 2;
+    const cy = this.h / 2;
+    if (vyuha === 'ring') {
+      const ang = (Math.PI * 2 * i) / total;
+      const rad = Math.min(this.w, this.h) * 0.36;
+      return { x: Math.max(40, Math.min(this.w - 40, cx + Math.cos(ang) * rad)), y: Math.max(80, Math.min(this.h - 40, cy + Math.sin(ang) * rad)) };
+    }
+    if (vyuha === 'lotus') {
+      const ang = (Math.PI * 2 * i) / total;
+      const rad = (i % 2 === 0 ? 0.38 : 0.25) * Math.min(this.w, this.h);
+      return { x: Math.max(40, Math.min(this.w - 40, cx + Math.cos(ang) * rad)), y: Math.max(80, Math.min(this.h - 40, cy + Math.sin(ang) * rad)) };
+    }
+    if (vyuha === 'wedge') {
+      const lane = i - (total - 1) / 2;
+      return { x: Math.max(40, Math.min(this.w - 40, cx + lane * 64)), y: Math.max(76, 92 + Math.abs(lane) * 28) };
+    }
+    return null;
+  }
+
+  spawnEnemy(type, scale, customPos = null) {
     let x = this.w / 2, y = 80;
-    if (edge === 0) { x = Math.random() * this.w; y = 70; }
-    if (edge === 1) { x = this.w - 40; y = 80 + Math.random() * (this.h - 160); }
-    if (edge === 2) { x = Math.random() * this.w; y = this.h - 50; }
-    if (edge === 3) { x = 40; y = 80 + Math.random() * (this.h - 160); }
+    if (customPos) {
+      x = customPos.x;
+      y = customPos.y;
+    } else {
+      const edge = Math.floor(Math.random() * 4);
+      if (edge === 0) { x = Math.random() * this.w; y = 70; }
+      if (edge === 1) { x = this.w - 40; y = 80 + Math.random() * (this.h - 160); }
+      if (edge === 2) { x = Math.random() * this.w; y = this.h - 50; }
+      if (edge === 3) { x = 40; y = 80 + Math.random() * (this.h - 160); }
+    }
 
     const defs = {
       rakshasa: { hp: 55, speed: 135, radius: 16, color: '#ef4444', range: 28, cd: 1.1 },
@@ -239,11 +301,12 @@ export class YugaGame {
     p.meleeCd = (heavy ? 0.42 : 0.24) / p.fireRateMult;
     p.meleeTimer = 0.16;
 
-    const range = heavy ? 140 : 108;
+    const range = heavy ? 146 : 112;
     this.slashes.push({ x: p.x, y: p.y, angle: p.angle, radius: range * 0.74, heavy, life: 0.18, maxLife: 0.18 });
-    this.sound.playHit(heavy); this.triggerShake(4, 0.08);
+    this.sound.playHit(heavy);
+    this.triggerShake(4, 0.08);
     if (heavy) {
-      this.spawnRing(p.x, p.y, 138, '#fde047', 0.3);
+      this.spawnRing(p.x, p.y, 144, '#fde047', 0.3);
       this.spawnBurst(p.x + Math.cos(p.angle) * 60, p.y + Math.sin(p.angle) * 60, '#fde047', 16);
       this.shake = Math.max(this.shake, 8);
     }
@@ -259,8 +322,8 @@ export class YugaGame {
       const ang = Math.atan2(e.y - p.y, e.x - p.x);
       const diff = Math.abs(Math.atan2(Math.sin(ang - p.angle), Math.cos(ang - p.angle)));
       if (dist <= range + e.radius && (heavy || diff <= 1.2)) {
-        const dmg = Math.round((heavy ? 84 : 44) * p.damageMult * (p.meleeMult || 1));
-        this.damageEnemy(e, dmg, heavy, heavy ? 'GADA SMASH!' : null);
+        const dmg = Math.round((heavy ? 88 : 46) * p.damageMult * (p.meleeMult || 1));
+        this.damageEnemy(e, dmg, heavy, heavy ? 'VAJRA SMASH!' : null);
         e.x += Math.cos(ang) * (heavy ? 58 : 26);
         e.y += Math.sin(ang) * (heavy ? 58 : 26);
       }
@@ -293,9 +356,23 @@ export class YugaGame {
   tryParry() {
     const p = this.player;
     if (p.parryCd > 0) return;
-    p.parryTimer = 0.3;
-    p.parryCd = 0.85;
-    this.spawnRing(p.x, p.y, 48, '#fde047', 0.22);
+    p.parryTimer = 0.34;
+    p.parryCd = 0.8;
+    this.spawnRing(p.x, p.y, 52, '#fde047', 0.24);
+  }
+
+  tryUltimate() {
+    const p = this.player;
+    if (p.ultimateCd > 0 || p.tapas < 70) return;
+    p.tapas -= 70;
+    p.ultimateCd = 16;
+    p.ultimateTimer = 7.5;
+    p.hp = Math.min(p.maxHp, p.hp + 20);
+    this.sound.playShankha();
+    this.sound.playAstra();
+    this.triggerShake(13, 0.32);
+    this.spawnRing(p.x, p.y, 260, '#fef08a', 0.55);
+    this.texts.push({ x: p.x, y: p.y - 44, text: `${this.role.ultimateName.toUpperCase()}!`, color: '#fef08a', size: 21, life: 1.5 });
   }
 
   tryAstra(idx) {
@@ -304,28 +381,30 @@ export class YugaGame {
     if (!astra || p.astraCds[idx] > 0 || p.tapas < astra.cost) return;
     p.tapas -= astra.cost;
     p.astraCds[idx] = astra.cd;
-    this.sound.playAstra(); this.triggerShake(11, 0.24);
+    this.sound.playAstra();
+    this.triggerShake(11, 0.24);
     this.shake = Math.max(this.shake, 11);
 
     if (idx === 0) {
       const tx = this.mouse.x || p.x + Math.cos(p.angle) * 140;
       const ty = this.mouse.y || p.y + Math.sin(p.angle) * 140;
-      this.spawnRing(tx, ty, 138, astra.color, 0.45);
+      this.spawnRing(tx, ty, 145, astra.color, 0.45);
       this.spawnBurst(tx, ty, astra.color, 38);
       this.enemies.forEach((e) => {
-        if (Math.hypot(e.x - tx, e.y - ty) <= 140 + e.radius) {
-          this.damageEnemy(e, Math.round(105 * p.damageMult), true, astra.name.toUpperCase() + '!');
+        if (Math.hypot(e.x - tx, e.y - ty) <= 145 + e.radius) {
+          this.damageEnemy(e, Math.round(110 * p.damageMult), true, astra.name.toUpperCase() + '!');
         }
       });
     } else if (idx === 1) {
-      this.spawnRing(p.x, p.y, 220, astra.color, 0.45);
+      p.hp = Math.min(p.maxHp, p.hp + 18);
+      this.spawnRing(p.x, p.y, 225, astra.color, 0.45);
       this.enemies.forEach((e) => {
         const dist = Math.hypot(e.x - p.x, e.y - p.y);
-        if (dist <= 230) {
+        if (dist <= 235) {
           const ang = Math.atan2(e.y - p.y, e.x - p.x);
-          e.x += Math.cos(ang) * 95;
-          e.y += Math.sin(ang) * 95;
-          this.damageEnemy(e, Math.round(60 * p.damageMult), false);
+          e.x += Math.cos(ang) * 98;
+          e.y += Math.sin(ang) * 98;
+          this.damageEnemy(e, Math.round(65 * p.damageMult), false);
         }
       });
       this.enemyBullets = [];
@@ -335,7 +414,7 @@ export class YugaGame {
         this.arrows.push({
           x: p.x, y: p.y,
           vx: Math.cos(ang) * 540, vy: Math.sin(ang) * 540,
-          dmg: Math.round(72 * p.damageMult),
+          dmg: Math.round(74 * p.damageMult),
           pierce: 2, homing: true, color: astra.color, life: 1.85, trail: []
         });
       }
@@ -344,9 +423,10 @@ export class YugaGame {
 
   fireArrows() {
     const p = this.player;
-    p.fireCd = 0.23 / p.fireRateMult;
+    const ultBoost = p.ultimateTimer > 0 ? 1.35 : 1.0;
+    p.fireCd = 0.23 / (p.fireRateMult * ultBoost);
     this.sound.playBow();
-    const count = p.multishot;
+    const count = p.multishot + (p.ultimateTimer > 0 ? 1 : 0);
     const spread = 0.12;
     for (let i = 0; i < count; i++) {
       const offset = (i - (count - 1) / 2) * spread;
@@ -354,11 +434,12 @@ export class YugaGame {
       this.arrows.push({
         x: p.x + Math.cos(ang) * 18,
         y: p.y + Math.sin(ang) * 18,
-        vx: Math.cos(ang) * 720,
-        vy: Math.sin(ang) * 720,
-        dmg: Math.round(30 * p.damageMult),
-        pierce: p.pierce, homing: false,
-        color: this.campaign.heroColor, life: 1.3, trail: []
+        vx: Math.cos(ang) * 740,
+        vy: Math.sin(ang) * 740,
+        dmg: Math.round(32 * p.damageMult * ultBoost),
+        pierce: p.pierce, homing: p.ultimateTimer > 0,
+        color: p.ultimateTimer > 0 ? '#fef08a' : this.campaign.heroColor,
+        life: 1.3, trail: []
       });
     }
   }
@@ -430,17 +511,17 @@ export class YugaGame {
 
     c.atkCd -= dt;
     if (c.atkCd <= 0 && target) {
-      c.atkCd = this.campaign.id === 'treta' ? 1.5 : 1.3;
+      c.atkCd = this.campaign.id === 'treta' ? 1.45 : 1.25;
       if (this.campaign.id === 'treta') {
-        this.spawnRing(c.x, c.y, 80, '#fb923c', 0.3);
-        if (Math.hypot(target.x - c.x, target.y - c.y) < 100 + target.radius) {
-          this.damageEnemy(target, Math.round(36 * p.damageMult), false, 'BAJRANG!');
+        this.spawnRing(c.x, c.y, 84, '#fb923c', 0.3);
+        if (Math.hypot(target.x - c.x, target.y - c.y) < 106 + target.radius) {
+          this.damageEnemy(target, Math.round(38 * p.damageMult), false, 'BAJRANG!');
         }
       } else {
         const ang = Math.atan2(target.y - c.y, target.x - c.x);
         this.arrows.push({
-          x: c.x, y: c.y, vx: Math.cos(ang) * 600, vy: Math.sin(ang) * 600,
-          dmg: Math.round(28 * p.damageMult), pierce: 0, homing: true, color: '#fde047', life: 1.4, trail: []
+          x: c.x, y: c.y, vx: Math.cos(ang) * 620, vy: Math.sin(ang) * 620,
+          dmg: Math.round(30 * p.damageMult), pierce: 0, homing: true, color: '#fde047', life: 1.4, trail: []
         });
       }
     }
@@ -448,10 +529,10 @@ export class YugaGame {
     c.supportCd -= dt;
     if (c.supportCd <= 0) {
       c.supportCd = 9.0;
-      p.hp = Math.min(p.maxHp, p.hp + 8);
-      p.tapas = Math.min(p.maxTapas, p.tapas + 14);
-      this.spawnRing(p.x, p.y, 58, c.aura, 0.35);
-      this.texts.push({ x: p.x, y: p.y - 34, text: '+8 PRANA', color: '#86efac', size: 13, life: 0.9 });
+      p.hp = Math.min(p.maxHp, p.hp + 9);
+      p.tapas = Math.min(p.maxTapas, p.tapas + 15);
+      this.spawnRing(p.x, p.y, 60, c.aura, 0.35);
+      this.texts.push({ x: p.x, y: p.y - 34, text: '+9 PRANA', color: '#86efac', size: 13, life: 0.9 });
     }
   }
 
@@ -464,13 +545,22 @@ export class YugaGame {
       if (this.comboTimer <= 0) this.combo = 0;
     }
 
-    p.tapas = Math.min(p.maxTapas, p.tapas + dt * 9.5 * p.tapasRegenMult);
+    p.tapas = Math.min(p.maxTapas, p.tapas + dt * 10.5 * p.tapasRegenMult);
     p.dashCd = Math.max(0, p.dashCd - dt);
     p.parryCd = Math.max(0, p.parryCd - dt);
     p.parryTimer = Math.max(0, p.parryTimer - dt);
     p.fireCd = Math.max(0, p.fireCd - dt);
     p.meleeCd = Math.max(0, p.meleeCd - dt);
     p.meleeTimer = Math.max(0, p.meleeTimer - dt);
+    p.ultimateCd = Math.max(0, p.ultimateCd - dt);
+    if (p.ultimateTimer > 0) {
+      p.ultimateTimer = Math.max(0, p.ultimateTimer - dt);
+      this.enemies.forEach((e) => {
+        if (Math.hypot(e.x - p.x, e.y - p.y) < 92 + e.radius && Math.random() < dt * 8) {
+          this.damageEnemy(e, Math.round(16 * p.damageMult), false);
+        }
+      });
+    }
     if (p.comboReset > 0) {
       p.comboReset -= dt;
       if (p.comboReset <= 0) p.comboStep = 0;
@@ -487,8 +577,8 @@ export class YugaGame {
 
     if (p.dashTimer > 0) {
       p.dashTimer -= dt;
-      p.x += p.dashDir.x * 780 * dt;
-      p.y += p.dashDir.y * 780 * dt;
+      p.x += p.dashDir.x * 790 * dt;
+      p.y += p.dashDir.y * 790 * dt;
       p.afterimages.push({ x: p.x, y: p.y, life: 0.22 });
       p.moving = true;
     } else {
@@ -600,14 +690,12 @@ export class YugaGame {
           }
         }
       }
-            // Soft separation so warriors never collapse into one blob
       if (!e.isBoss && dist < e.radius + p.radius + 14 && dist > 0.1) {
         const push = (e.radius + p.radius + 14 - dist) * 0.35;
         e.x -= Math.cos(ang) * push;
         e.y -= Math.sin(ang) * push;
       }
       e.x = Math.max(30, Math.min(this.w - 30, e.x));
-            // Soft enemy-to-enemy separation so melee mobs fan out around the hero
       for (let j = i - 1; j >= 0; j--) {
         const o = this.enemies[j];
         const sdx = e.x - o.x;
@@ -630,15 +718,16 @@ export class YugaGame {
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       const dist = Math.hypot(b.x - p.x, b.y - p.y);
-      if (dist <= p.radius + b.r + 16 && p.parryTimer > 0) {
-        this.sound.playParry(); this.triggerShake(7, 0.14);
+      if (dist <= p.radius + b.r + 18 && p.parryTimer > 0) {
+        this.sound.playParry();
+        this.triggerShake(7, 0.14);
         this.hitStop = 0.045;
         this.spawnBurst(b.x, b.y, '#fef08a', 14);
         if (p.parryHeal > 0) p.hp = Math.min(p.maxHp, p.hp + p.parryHeal);
         this.texts.push({ x: p.x, y: p.y - 28, text: 'PARRIED!', color: '#fde047', size: 17, life: 0.85 });
         this.arrows.push({
           x: b.x, y: b.y, vx: -b.vx * 2.15, vy: -b.vy * 2.15,
-          dmg: Math.round(58 * p.damageMult), pierce: 1, homing: true, color: '#fde047', life: 1.5, trail: []
+          dmg: Math.round(60 * p.damageMult * p.parryReflectMult), pierce: 1, homing: true, color: '#fde047', life: 1.5, trail: []
         });
         this.enemyBullets.splice(i, 1);
         continue;
@@ -670,17 +759,29 @@ export class YugaGame {
         } else if (this.stageIdx + 1 < this.campaign.stages.length) {
           this.paused = true;
           const story = this.campaign.storyBeats[this.stageIdx % this.campaign.storyBeats.length];
-          this.cb.onChooseBoon(this.campaign.boons, story);
+          const chapters = DHARMA_CHAPTERS[this.campaign.id] || [];
+          const chapter = chapters[this.stageIdx % chapters.length] || null;
+          this.cb.onChooseBoon(this.campaign.boons, story, chapter);
         } else {
-          this.running = false; if (this.sound.setBossMode) this.sound.setBossMode(false); this.sound.playShankha(); this.cb.onVictory(this.score, this.punyaEarned + 140);
+          this.running = false;
+          if (this.sound.setBossMode) this.sound.setBossMode(false);
+          this.sound.playShankha();
+          const ending = computeSagaEnding(this.campaign.id, this.karma);
+          this.cb.onVictory(this.score, this.punyaEarned + 160, ending, this.karma);
         }
       }
     }
     this.cb.onHud(this.getHudState());
   }
 
-  applyBoonAndNextStage(boon) {
-    boon.apply(this.player);
+  applyBoonAndNextStage(boon, chapterChoice = null) {
+    if (boon && boon.apply) boon.apply(this.player);
+    if (chapterChoice) {
+      this.karma = applyDharmaChoice(this.karma, chapterChoice);
+      this.player.maxHp = Math.max(this.player.maxHp, this.karma.maxHp);
+      this.player.hp = Math.min(this.player.maxHp, this.player.hp + Math.max(0, chapterChoice.hpDelta || 0));
+      if (this.sound.playSitarPluck) this.sound.playSitarPluck();
+    }
     this.stageIdx += 1;
     this.waveIdx = 0;
     this.paused = false;
@@ -696,7 +797,9 @@ export class YugaGame {
     this.sound.playHit(false);
     this.spawnBurst(p.x, p.y, '#ef4444', 12);
     if (p.hp <= 0) {
-      this.running = false; if (this.sound.setBossMode) this.sound.setBossMode(false); this.cb.onGameOver(this.score, this.punyaEarned);
+      this.running = false;
+      if (this.sound.setBossMode) this.sound.setBossMode(false);
+      this.cb.onGameOver(this.score, this.punyaEarned, this.karma);
     }
   }
 
@@ -704,15 +807,18 @@ export class YugaGame {
     const p = this.player;
     const boss = this.enemies.find((e) => e.isBoss);
     if (this.sound && this.sound.setBossMode) this.sound.setBossMode(!!boss);
+    const stage = this.campaign.stages[this.stageIdx];
     const stageName = this.endless
       ? `Endless Yuddha · Wave ${this.endlessWave}`
-      : `${this.campaign.stages[this.stageIdx].name} (${this.waveIdx + 1}/${this.campaign.stages[this.stageIdx].waves || 1})`;
+      : `${stage.kanda ? stage.kanda + ' · ' : ''}${stage.name} (${this.waveIdx + 1}/${stage.waves || 1})`;
     return {
       hp: Math.ceil(p.hp), maxHp: p.maxHp,
       tapas: Math.floor(p.tapas), maxTapas: p.maxTapas,
       score: this.score, combo: this.combo, punya: this.punyaEarned,
+      dharma: this.karma.dharma, karuna: this.karma.karuna, kshatra: this.karma.kshatra,
       stageName, companionName: this.companion.name, companionPortrait: this.campaign.companion.portrait || '',
       astraCds: p.astraCds, astras: this.campaign.astras,
+      ultimateCd: p.ultimateCd, ultimateName: this.role.ultimateName, ultimateActive: p.ultimateTimer > 0,
       boss: boss ? { name: boss.name, title: boss.title, hp: boss.hp, maxHp: boss.maxHp, portrait: boss.portrait || '' } : null
     };
   }
@@ -736,7 +842,12 @@ export class YugaGame {
     }
 
     const __ycShake = this.shakeTime > 0;
-    if (__ycShake) { const _sx = (Math.random() - 0.5) * 2 * this.shakeMag; const _sy = (Math.random() - 0.5) * 2 * this.shakeMag; ctx.save(); ctx.translate(_sx, _sy); }
+    if (__ycShake) {
+      const _sx = (Math.random() - 0.5) * 2 * this.shakeMag;
+      const _sy = (Math.random() - 0.5) * 2 * this.shakeMag;
+      ctx.save();
+      ctx.translate(_sx, _sy);
+    }
     drawArenaFloor(ctx, this.w, this.h, time, this.campaign.id);
 
     this.aoes.forEach((a) => {
@@ -761,11 +872,23 @@ export class YugaGame {
       ctx.globalAlpha = 1;
     });
 
+    if (p.ultimateTimer > 0) {
+      for (let i = 0; i < 4; i++) {
+        const a = time * 5.2 + (Math.PI * 2 * i) / 4;
+        const cx = p.x + Math.cos(a) * 64;
+        const cy = p.y + Math.sin(a) * 64;
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
     drawCompanion(ctx, this.companion, this.campaign.id, time);
     this.enemies.forEach((e) => drawEnemy(ctx, e, time));
-    drawHero(ctx, p, this.campaign, time);
+    drawHero(ctx, p, this.effectiveCampaign, time);
 
-    // Glowing arrow trails + arrowheads
     this.arrows.forEach((a) => {
       if (a.trail && a.trail.length > 1) {
         ctx.strokeStyle = a.color;
@@ -830,7 +953,6 @@ export class YugaGame {
     }
 
     ctx.restore();
-  
-    if (__ycShake) { ctx.restore(); }
+    if (__ycShake) ctx.restore();
   }
 }

@@ -1,224 +1,593 @@
 export const DHARMA_CHAPTERS = {
   treta: [
     {
-      id: "treta-exile",
-      title: "Chapter I · The Vow of Ayodhya",
-      speaker: "Shri Rama & Lakshmana",
-      dilemma: "On the morning of your coronation, Kaikeyi claims her two boons: fourteen years of forest exile for you, and the crown for Bharata. Lakshmana's hand rests on his bow, urging you to seize the throne. What path do you choose?",
+      id: "treta-mithila",
+      kanda: "Bala Kanda",
+      title: "Chapter I · The Breaking of Pinaka",
+      location: "Mithila Swayamvara Hall",
+      speaker: "Sage Vishwamitra & Shri Rama",
+      playableRole: "rama",
+      unlocksWeapon: "Kodanda Celestial Bow",
+      dilemma:
+        "Before King Janaka's court, the colossal Shiva-Dhanush Pinaka rests unmoved by kings. Vishwamitra nods to you. When the bow snaps like thunder, Parashurama storms in, trembling with cosmic wrath. How do you meet fury?",
       choices: [
         {
-          label: "Honor Father's word with serenity and depart for Dandaka",
-          dharmaDelta: +20,
-          tapasDelta: +15,
-          hpDelta: 0,
-          wisdom: "Pitru-Vakya-Palana: True sovereignty is mastery over desire, not a crown. Keeping one's word sustains cosmic order (Rta)."
+          id: "mithila_humility",
+          label: "Bow with serene humility: 'I am merely a servant of Dharma, O Bhargava'",
+          dharmaDelta: +18,
+          karunaDelta: +15,
+          tapasDelta: +20,
+          kshatraDelta: +5,
+          hpDelta: +10,
+          flag: "parashurama_blessing",
+          boonSummary: "+20 Tapas · Unlocks Vaishnava Bow Mastery (+15% Astra Damage)",
+          consequence:
+            "Parashurama's wrath dissolves into awe; he entrusts his Vaishnava energy to you before departing for Mahendragiri.",
+          wisdom:
+            "Vinaya (Humility): True strength never needs to boast; serenity disarms even cosmic anger."
         },
         {
-          label: "Contest the decree to protect Ayodhya's immediate stability",
-          dharmaDelta: -15,
+          id: "mithila_challenge",
+          label: "Raise the shattered bow-stave in Kshatriya pride to match his fire",
+          dharmaDelta: -10,
+          karunaDelta: -5,
           tapasDelta: -10,
+          kshatraDelta: +22,
           hpDelta: 0,
-          wisdom: "Power gained by breaking a sacred promise fractures trust across generations."
+          flag: "parashurama_rivalry",
+          boonSummary: "+22 Kshatra · +18% Melee Strike Fury, -10 Tapas",
+          consequence:
+            "Your martial fire forces Parashurama back, yet the court trembles—word spreads of a fierce prince who yields to none.",
+          wisdom:
+            "Pride wins applause for an hour, but humility wins the ages."
         }
       ]
     },
     {
-      id: "treta-bharata",
-      title: "Chapter II · Bharata at Chitrakuta",
-      speaker: "Bharata & Shri Rama",
-      dilemma: "Bharata arrives at Chitrakuta weeping, begging you to return and rule Ayodhya. The ministers and citizens await your word.",
+      id: "treta-exile",
+      kanda: "Ayodhya Kanda",
+      title: "Chapter II · The Fourteen-Year Vow",
+      location: "Ayodhya Royal Chamber",
+      speaker: "Shri Rama, Kaikeyi & Lakshmana",
+      playableRole: "rama",
+      dilemma:
+        "On the morning of your coronation, Kaikeyi invokes her two boons: fourteen years in Dandaka Forest for you, and the crown for Bharata. Lakshmana's eyes blaze—he begs you to seize the throne by force. What defines a king?",
       choices: [
         {
-          label: "Console Bharata, teach him Rajadharma, and entrust your Padukas",
-          dharmaDelta: +20,
-          tapasDelta: +15,
+          id: "ayodhya_vow",
+          label: "Honor Father Dasharatha's word with calm grace and don bark robes",
+          dharmaDelta: +22,
+          karunaDelta: +15,
+          tapasDelta: +18,
+          kshatraDelta: +8,
           hpDelta: +10,
-          wisdom: "Rajadharma & Brotherhood: Neither brother covets the throne—both compete only in sacrifice and duty."
+          flag: "maryada_vow",
+          boonSummary: "+22 Dharma · Bharata's Devotion & +20 Max Prana",
+          consequence:
+            "Bharata refuses the crown and places your Padukas on the throne; Guha and the sages of Chitrakuta rally to your path.",
+          wisdom:
+            "Pitru-Vakya-Palana: Sovereignty is mastery over oneself, not possession of a palace."
         },
         {
-          label: "Return early to Ayodhya and set aside the fourteen-year vow",
-          dharmaDelta: -20,
+          id: "ayodhya_seize",
+          label: "Contest the decree and keep the army ready at Ayodhya's gates",
+          dharmaDelta: -18,
+          karunaDelta: -10,
           tapasDelta: -15,
+          kshatraDelta: +20,
           hpDelta: 0,
-          wisdom: "Bending Dharma for convenience weakens the moral foundation of the kingdom."
+          flag: "ayodhya_fractured",
+          boonSummary: "+20 Kshatra · Heavy Guard Armor, -18 Dharma",
+          consequence:
+            "Ayodhya divides in silent grief. Though you march outward with steel, the sages withhold their secret mantras until penance is earned.",
+          wisdom:
+            "A throne taken by breaking a sacred promise rests upon shifting sand."
         }
       ]
     },
     {
       id: "treta-maricha",
-      title: "Chapter III · The Golden Deer of Dandaka",
-      speaker: "Shri Rama & Lakshmana",
-      dilemma: "A radiant golden deer lures the ashram. Lakshmana warns it is Mayavi Maricha's illusion. How do you uphold Dharma?",
+      kanda: "Aranya Kanda",
+      title: "Chapter III · The Golden Deer & Jatayu",
+      location: "Panchavati Ashram",
+      speaker: "Shri Rama, Sita & Jatayu",
+      playableRole: "lakshmana",
+      dilemma:
+        "Mayavi Maricha lures the ashram as a radiant golden deer. When a false cry echoes in Rama's voice, Sita implores Lakshmana to leave her post. Soon, aged Jatayu falls defending her against Ravana's aerial chariot.",
       choices: [
         {
-          label: "Entrust Lakshmana to guard Sita and pursue the illusion with vigilance",
-          dharmaDelta: +15,
-          tapasDelta: +5,
-          hpDelta: +10,
-          wisdom: "Viveka (Discernment): Even when fulfilling a loved one's wish, never leave the vulnerable unprotected."
+          id: "aranya_rekha",
+          label: "Draw the sacred Lakshmana Rekha, honor dying Jatayu's rites with reverence",
+          dharmaDelta: +20,
+          karunaDelta: +25,
+          tapasDelta: +15,
+          kshatraDelta: +10,
+          hpDelta: +15,
+          flag: "jatayu_blessing",
+          boonSummary: "+25 Karuna · Jatayu's Feather (+25% Movement & Dash Recovery)",
+          consequence:
+            "Before ascending to heaven, Jatayu reveals Ravana flew south toward Lanka and blesses your wings of resolve.",
+          wisdom:
+            "Gratitude & Vigilance: Dharma honors every selfless sacrifice, great or small."
         },
         {
-          label: "Charge recklessly alone without setting any guard",
+          id: "aranya_fury",
+          label: "Rush blindly into the forest in rage, leaving ashram & rites behind",
           dharmaDelta: -15,
-          tapasDelta: -15,
-          hpDelta: -15,
-          wisdom: "Illusion (Maya) succeeds when haste overrides discernment."
+          karunaDelta: -15,
+          tapasDelta: -12,
+          kshatraDelta: +18,
+          hpDelta: -10,
+          flag: "maya_shadow",
+          boonSummary: "+18 Kshatra · +20% Crit Damage, Enemy Maya intensifies",
+          consequence:
+            "Ravana's Rakshasa illusions thicken in Dandaka; only fierce battle clears the darkening canopy.",
+          wisdom:
+            "Maya triumphs when haste silences discernment."
         }
       ]
     },
     {
-      id: "treta-jatayu",
-      title: "Chapter IV · Jatayu's Sacrifice",
-      speaker: "Shri Rama & Jatayu",
-      dilemma: "You find the aged eagle-king Jatayu mortally wounded after fighting Ravana to protect Sita. He breathes his last in your arms.",
+      id: "treta-kishkindha",
+      kanda: "Kishkindha Kanda",
+      title: "Chapter IV · The Pact of Kishkindha",
+      location: "Rishyamuka & Kishkindha",
+      speaker: "Hanuman, Sugriva & Vali",
+      playableRole: "hanuman",
+      dilemma:
+        "Mighty Vali possesses a boon that drains half his opponent's strength in face-to-face combat. As Sugriva falters, you must decide how Dharma answers unrighteous might, and Hanuman prepares to leap the hundred-yojana ocean.",
       choices: [
         {
-          label: "Honor Jatayu as a father and perform his final rites with reverence",
-          dharmaDelta: +20,
-          tapasDelta: +15,
-          hpDelta: +10,
-          wisdom: "Gratitude & Kinship: Dharma sees no boundary of species or rank—only courage and selfless love."
+          id: "kishkindha_alliance",
+          label: "Answer Vali's questions with truth, awaken Hanuman's forgotten powers",
+          dharmaDelta: +18,
+          karunaDelta: +12,
+          tapasDelta: +20,
+          kshatraDelta: +15,
+          hpDelta: +15,
+          flag: "vanara_sena",
+          boonSummary: "+20 Tapas · Hanuman Bajrang Aura (+25% Ally Damage & Heal)",
+          consequence:
+            "Vali attains peace and entrusts Angada to you; Hanuman swells to mountain-size and leaps toward Lanka.",
+          wisdom:
+            "Self-doubt vanishes the moment a true friend reminds you of your own divinity."
         },
         {
-          label: "Leave immediately in blind rage without honoring his sacrifice",
-          dharmaDelta: -15,
-          tapasDelta: -10,
+          id: "kishkindha_ambush",
+          label: "Strike swiftly without dialogue to secure the Vanara army at once",
+          dharmaDelta: -12,
+          karunaDelta: -10,
+          tapasDelta: -5,
+          kshatraDelta: +22,
           hpDelta: 0,
-          wisdom: "Anger that forgets gratitude blinds even a righteous warrior."
+          flag: "ruthless_march",
+          boonSummary: "+22 Kshatra · +25% Bow & Gada Velocity",
+          consequence:
+            "Kishkindha submits instantly, though whispers of ruthless justice follow the Vanara march to the sea.",
+          wisdom:
+            "Victory without explanation leaves questions that return in the next age."
+        }
+      ]
+    },
+    {
+      id: "treta-sundara",
+      kanda: "Sundara Kanda",
+      title: "Chapter V · Ashok Vatika & Lanka Ablaze",
+      location: "Ashok Vatika, Lanka",
+      speaker: "Hanuman & Mata Sita",
+      playableRole: "hanuman",
+      dilemma:
+        "As Hanuman, you find Mata Sita beneath the Ashoka tree, unbroken by Ravana's threats. When captured by Indrajit's Brahmastra, your tail is set ablaze. Lanka's golden spires lie below you.",
+      choices: [
+        {
+          id: "sundara_restraint",
+          label: "Spare the innocent quarters and Mata Sita's grove; burn only Lanka's arsenals",
+          dharmaDelta: +20,
+          karunaDelta: +22,
+          tapasDelta: +20,
+          kshatraDelta: +12,
+          hpDelta: +15,
+          flag: "sita_chudamani",
+          boonSummary: "+22 Karuna · Chudamani Jewel (+35% Tapas Regen)",
+          consequence:
+            "Sita's Chudamani crest-jewel radiates hope back to Rama; Ravana's sages realize doom approaches.",
+          wisdom:
+            "Even righteous fire must know where to stop."
+        },
+        {
+          id: "sundara_inferno",
+          label: "Unleash total Vayu-Agni fury across all ramparts to break Ravana's morale",
+          dharmaDelta: -10,
+          karunaDelta: -12,
+          tapasDelta: +5,
+          kshatraDelta: +25,
+          hpDelta: 0,
+          flag: "lanka_scarred",
+          boonSummary: "+25 Kshatra · Agneyastra Burn Radius +40%",
+          consequence:
+            "Golden Lanka smolders in terror; Ravana fortifies Nikumbhila with desperate dark rituals.",
+          wisdom:
+            "Fear hardens an adversary's heart as easily as it shakes it."
         }
       ]
     },
     {
       id: "treta-vibhishana",
-      title: "Chapter V · Sharanagata Dharma",
-      speaker: "Shri Rama & Sugriva",
-      dilemma: "Vibhishana, brother of Ravana, crosses the ocean seeking refuge. Sugriva fears he is a spy. Will you grant him sanctuary?",
+      kanda: "Yuddha Kanda · Act I",
+      title: "Chapter VI · Sharanagata & Ram Setu",
+      location: "Dhanushkodi Ocean Shore",
+      speaker: "Shri Rama, Vibhishana & Nala-Neela",
+      playableRole: "rama",
+      dilemma:
+        "Vibhishana abandons Ravana's injustice and seeks sanctuary. Sugriva warns he may be a spy. Ahead, the churning ocean bars the crossing to Lanka.",
       choices: [
         {
-          label: "Grant refuge: 'I never turn away one who seeks shelter in sincerity'",
+          id: "yuddha_sanctuary",
+          label: "Grant Vibhishana fearless refuge and honor Samudra to build Ram Setu",
           dharmaDelta: +25,
-          tapasDelta: +20,
-          hpDelta: +15,
-          wisdom: "Sharanagata Vatsalya: Compassion for the sincere seeker rises above fear and suspicion."
+          karunaDelta: +25,
+          tapasDelta: +18,
+          kshatraDelta: +10,
+          hpDelta: +20,
+          flag: "vibhishana_counsel",
+          boonSummary: "+25 Dharma · Vibhishana's Secret (Reveals Ravana's Navel Weakpoint)",
+          consequence:
+            "Vibhishana reveals the secrets of Indrajit's Nikumbhila yajna and Ravana's celestial nectar; floating stones bridge the sea.",
+          wisdom:
+            "Sharanagata Vatsalya: Never turn away one who seeks shelter in sincerity."
         },
         {
-          label: "Imprison him immediately as an enemy spy",
-          dharmaDelta: -20,
-          tapasDelta: -10,
+          id: "yuddha_chain",
+          label: "Keep Vibhishana under guard and draw Brahmastra immediately against the sea",
+          dharmaDelta: -18,
+          karunaDelta: -15,
+          tapasDelta: -15,
+          kshatraDelta: +24,
           hpDelta: 0,
-          wisdom: "Suspicion without mercy closes the door to righteousness even within enemy ranks."
+          flag: "ocean_wrath",
+          boonSummary: "+24 Kshatra · Instant Boss Aggression, +20% Crit",
+          consequence:
+            "The ocean parts in fear, but without Vibhishana's full trust, Indrajit's illusions strike harder.",
+          wisdom:
+            "Suspicion builds walls where compassion would have built an army."
+        }
+      ]
+    },
+    {
+      id: "treta-ravana",
+      kanda: "Yuddha Kanda · Finale",
+      title: "Chapter VII · Aditya Hridayam & Dashanana",
+      location: "Golden Citadel of Lanka",
+      speaker: "Agastya Muni & Shri Rama",
+      playableRole: "rama",
+      dilemma:
+        "Ravana's severed heads regenerate tenfold as battle rages across sky and earth. Exhausted, you face the master of three worlds. Agastya Muni appears with the eternal solar hymn—Aditya Hridayam.",
+      choices: [
+        {
+          id: "ravana_aditya",
+          label: "Chant Aditya Hridayam, forgive Ravana's scholars, and loose the Brahmastra with stillness",
+          dharmaDelta: +25,
+          karunaDelta: +20,
+          tapasDelta: +25,
+          kshatraDelta: +15,
+          hpDelta: +30,
+          flag: "aditya_hridayam",
+          boonSummary: "+25 Tapas · Unlocks Ultimate 'Surya-Vishwaroopa' + Full Prana Restore",
+          consequence:
+            "The solar radiance pierces Ravana's amrita core; Lakshmana learns final statecraft from the dying scholar-king, ushering Ram Rajya.",
+          wisdom:
+            "Aditya Hridayam: The sun of righteousness shines unbroken within the calm heart."
+        },
+        {
+          id: "ravana_vengeance",
+          label: "Unleash relentless wrath to crush Lanka's lineage forever",
+          dharmaDelta: -20,
+          karunaDelta: -20,
+          tapasDelta: -15,
+          kshatraDelta: +28,
+          hpDelta: +10,
+          flag: "iron_peace",
+          boonSummary: "+28 Kshatra · Massive Damage Surge, Dark Victory Path",
+          consequence:
+            "Ravana falls beneath unforgiving steel, yet the ashes of Lanka linger over the dawn of Ayodhya.",
+          wisdom:
+            "Conquest without inner peace merely postpones the next war."
         }
       ]
     }
   ],
   dvapara: [
     {
-      id: "dvapara-vishada",
-      title: "Chapter I · Kurukshetra Vishada",
-      speaker: "Arjuna & Shri Krishna",
-      dilemma: "Seeing teachers, grandsire Bhishma, and kin arrayed for battle, your Gandiva slips from your hand, Arjuna. Shri Krishna speaks of Nishkama Karma.",
+      id: "dvapara-rangabhoomi",
+      parva: "Adi Parva",
+      title: "Chapter I · Gurukul & The Rangabhoomi",
+      location: "Hastinapura Arena",
+      speaker: "Dronacharya, Arjuna & Karna",
+      playableRole: "arjuna",
+      dilemma:
+        "Only you saw the bird's eye alone in Drona's test. Now at the royal tournament, radiant Karna steps onto the sand, matching every feat of your bow—only to be mocked for his charioteer upbringing.",
       choices: [
         {
-          label: "Rise and act with detachment—fulfilling duty without hatred or greed",
-          dharmaDelta: +25,
-          tapasDelta: +20,
+          id: "adi_honor",
+          label: "Respect Karna's skill as a fellow archer and vow a fair duel of merit",
+          dharmaDelta: +18,
+          karunaDelta: +20,
+          tapasDelta: +15,
+          kshatraDelta: +10,
           hpDelta: +10,
-          wisdom: "Bhagavad Gita 2.47: You have a right to action alone, never to its fruits. Act as an instrument of Dharma."
+          flag: "karna_respect",
+          boonSummary: "+20 Karuna · Ekagrata Aim (+18% Crit & Piercing Arrows)",
+          consequence:
+            "Even as Duryodhana crowns Karna king of Anga, a noble tension binds your fates toward Kurukshetra.",
+          wisdom:
+            "Ekagrata & Merit: True nobility measures a warrior by character, never birth."
         },
         {
-          label: "Abandon the field out of personal grief and attachment",
-          dharmaDelta: -20,
-          tapasDelta: -15,
+          id: "adi_scorn",
+          label: "Dismiss Karna from the royal duel to uphold Kuru rank",
+          dharmaDelta: -15,
+          karunaDelta: -18,
+          tapasDelta: -5,
+          kshatraDelta: +20,
           hpDelta: 0,
-          wisdom: "Bhagavad Gita 2.3: Yielding to despair when justice depends on you is Moha (delusion), not compassion."
+          flag: "karna_vendetta",
+          boonSummary: "+20 Kshatra · Karna Enraged in Finale (+25% Boss Speed)",
+          consequence:
+            "Wounded pride seals Karna's lifelong oath to Duryodhana—setting the fiercest rivalry in motion.",
+          wisdom:
+            "A single moment of humiliation can forge an enemy for a lifetime."
         }
       ]
     },
     {
-      id: "dvapara-bhishma",
-      title: "Chapter II · Facing Grandsire Bhishma",
-      speaker: "Shri Krishna & Arjuna",
-      dilemma: "Even as Bhishma's arrows rain like fire, your heart hesitates to strike the elder who raised you.",
+      id: "dvapara-dyuta",
+      parva: "Sabha Parva",
+      title: "Chapter II · The Shattered Dice Hall",
+      location: "Hastinapura Sabha",
+      speaker: "Draupadi, Bhima & Arjuna",
+      playableRole: "bhima",
+      dilemma:
+        "Shakuni's loaded dice strip the Pandavas of kingdom and freedom. When Draupadi is dragged into the Sabha and elders bow their heads in silence, Bhima trembles with fury while Yudhishthira asks for patience.",
       choices: [
         {
-          label: "Fight with full resolve while bowing inwardly in reverence",
+          id: "sabha_oath",
+          label: "Shield Draupadi's dignity, accept exile to preserve Yudhishthira's word, and forge an unbreakable oath",
           dharmaDelta: +20,
-          tapasDelta: +15,
-          hpDelta: +5,
-          wisdom: "Bhagavad Gita 11.33: Respect for elders lives in the heart; duty on the field must still be unshakeable."
-        },
-        {
-          label: "Hold back your bow and let your allies fall",
-          dharmaDelta: -15,
-          tapasDelta: -15,
-          hpDelta: -15,
-          wisdom: "Hesitation in a righteous duty shifts the burden onto those who depend on you."
-        }
-      ]
-    },
-    {
-      id: "dvapara-jayadratha",
-      title: "Chapter III · The Vow Before Sunset",
-      speaker: "Arjuna & Shri Krishna",
-      dilemma: "After Abhimanyu's tragic fall inside the Chakravyuha, grief threatens to consume your discipline as sunset nears.",
-      choices: [
-        {
-          label: "Channel grief into steady, disciplined focus guided by Krishna",
-          dharmaDelta: +20,
-          tapasDelta: +15,
-          hpDelta: +10,
-          wisdom: "Sthitaprajna: Even in unbearable sorrow, steady wisdom conquers what blind fury cannot."
-        },
-        {
-          label: "Lose yourself in reckless rage",
-          dharmaDelta: -15,
-          tapasDelta: -15,
-          hpDelta: -15,
-          wisdom: "Bhagavad Gita 2.63: From anger arises delusion; from delusion, loss of reason."
-        }
-      ]
-    },
-    {
-      id: "dvapara-karna",
-      title: "Chapter IV · The Code of the Maharathi",
-      speaker: "Shri Krishna & Arjuna",
-      dilemma: "Across the battlefield, Karna's chariot wheel sinks into the Kurukshetra mud. A moment of reckoning arrives.",
-      choices: [
-        {
-          label: "Remember the unbroken chain of Karma and strike as Dharma demands",
-          dharmaDelta: +15,
-          tapasDelta: +10,
-          hpDelta: 0,
-          wisdom: "Karma-Phala: Every past choice—Draupadi's humiliation, Abhimanyu's encirclement—ripples into the final hour."
-        },
-        {
-          label: "Let personal arrogance cloud your focus in the duel",
-          dharmaDelta: -15,
-          tapasDelta: -10,
-          hpDelta: -15,
-          wisdom: "Ego (Ahamkara) weakens even the greatest archer."
-        }
-      ]
-    },
-    {
-      id: "dvapara-brahmastra",
-      title: "Chapter V · Restraint of the Brahmastra",
-      speaker: "Shri Krishna & Arjuna",
-      dilemma: "A cosmic Astra threatens to scorch the entire world. You know how to both unleash and recall the Brahmastra.",
-      choices: [
-        {
-          label: "Recall and neutralize the Astra to protect the innocent",
-          dharmaDelta: +25,
-          tapasDelta: +15,
+          karunaDelta: +20,
+          tapasDelta: +22,
+          kshatraDelta: +15,
           hpDelta: +15,
-          wisdom: "Ahimsa & Restraint: True power is knowing when to withhold a weapon you are fully capable of using."
+          flag: "draupadi_oath",
+          boonSummary: "+22 Tapas · Unyielding Resolve (+30 Max Prana & +20% Parry Heal)",
+          consequence:
+            "Shri Krishna answers Draupadi's prayer; twelve years of forest Tapasya transform you from princes into Astra-masters.",
+          wisdom:
+            "Silent complicity with injustice is the seed from which great wars grow."
         },
         {
-          label: "Unleash full devastation to end the battle instantly",
+          id: "sabha_revolt",
+          label: "Burn the Sabha in immediate rebellion regardless of the king's vow",
+          dharmaDelta: -16,
+          karunaDelta: -5,
+          tapasDelta: -15,
+          kshatraDelta: +25,
+          hpDelta: 0,
+          flag: "sabha_rage",
+          boonSummary: "+25 Kshatra · Gada Cleave +35%, -15 Tapas",
+          consequence:
+            "Civil war erupts prematurely without allies or Pashupatastra; every battle carries darker blood.",
+          wisdom:
+            "Untempered wrath burns allies and enemies alike."
+        }
+      ]
+    },
+    {
+      id: "dvapara-vana",
+      parva: "Vana & Virata Parva",
+      title: "Chapter III · Kirata Trial & Yaksha Prashna",
+      location: "Indrakila Peak & Enchanted Lake",
+      speaker: "Lord Shiva (Kirata) & Arjuna",
+      playableRole: "arjuna",
+      dilemma:
+        "In austere penance on Indrakila Mountain, you duel a mysterious forest hunter—only to discover he is Lord Shiva himself. Later, the Yaksha asks: 'What is swifter than wind? What is the greatest wonder?'",
+      choices: [
+        {
+          id: "vana_pashupata",
+          label: "Bow at Shiva's feet and answer the Yaksha: 'The mind is swifter than wind; Dharma alone accompanies the soul'",
+          dharmaDelta: +22,
+          karunaDelta: +15,
+          tapasDelta: +25,
+          kshatraDelta: +12,
+          hpDelta: +15,
+          flag: "pashupatastra_blessed",
+          boonSummary: "+25 Tapas · Pashupatastra Empowered (+35% Cosmic Damage)",
+          consequence:
+            "Mahadeva grants the Pashupatastra; the Yaksha revives your four fallen brothers in awe of your wisdom.",
+          wisdom:
+            "Dharma eva hato hanti, dharmo rakshati rakshitah — Dharma protects those who protect it."
+        },
+        {
+          id: "vana_stubborn",
+          label: "Refuse to yield in the Kirata duel until your quiver runs dry",
+          dharmaDelta: -8,
+          karunaDelta: -10,
+          tapasDelta: +5,
+          kshatraDelta: +24,
+          hpDelta: -10,
+          flag: "unyielding_bow",
+          boonSummary: "+24 Kshatra · Rapid Bow Reload (+25% Fire Rate)",
+          consequence:
+            "Shiva smiles at your grit, yet warns that unyielding ego will test you sorely at Kurukshetra.",
+          wisdom:
+            "Knowing when to surrender to truth is higher than stubborn pride."
+        }
+      ]
+    },
+    {
+      id: "dvapara-udyoga",
+      parva: "Udyoga Parva",
+      title: "Chapter IV · Narayana or Narayani Sena",
+      location: "Dwaraka Palace",
+      speaker: "Shri Krishna & Arjuna",
+      playableRole: "krishna",
+      dilemma:
+        "War looms. Shri Krishna offers two choices to Arjuna and Duryodhana: either his invincible Narayani army of a million warriors, or Krishna himself—unarmed, acting only as charioteer.",
+      choices: [
+        {
+          id: "udyoga_krishna",
+          label: "Choose unarmed Shri Krishna as Parthasarathi: 'Where Dharma and Yoga stand, victory dwells'",
+          dharmaDelta: +25,
+          karunaDelta: +18,
+          tapasDelta: +25,
+          kshatraDelta: +10,
+          hpDelta: +20,
+          flag: "parthasarathi_bond",
+          boonSummary: "+25 Dharma · Sudarshana Guard (+35% Ally Cooldown & Shield)",
+          consequence:
+            "Duryodhana departs rejoicing with the army, blind to the truth that the charioteer holds the cosmos.",
+          wisdom:
+            "Yatra Yogeshvarah Krishno yatra Partho dhanurdharah — Wisdom guiding action is invincible."
+        },
+        {
+          id: "udyoga_army",
+          label: "Demand the Narayani Sena legions for sheer battlefield numbers",
+          dharmaDelta: -20,
+          karunaDelta: -12,
+          tapasDelta: -20,
+          kshatraDelta: +22,
+          hpDelta: 0,
+          flag: "army_without_light",
+          boonSummary: "+22 Kshatra · Extra Vanguard Strikes, -20 Tapas",
+          consequence:
+            "Numbers swell your camp, yet in the darkest hour of the Gita, you stand without the highest counsel.",
+          wisdom:
+            "Armies win skirmishes; clarity of spirit wins destiny."
+        }
+      ]
+    },
+    {
+      id: "dvapara-vishada",
+      parva: "Bhishma Parva",
+      title: "Chapter V · Bhagavad Gita & Bhishma's Vow",
+      location: "Between the Armies, Kurukshetra",
+      speaker: "Shri Krishna & Arjuna",
+      playableRole: "arjuna",
+      dilemma:
+        "Seeing Grandsire Bhishma and Guru Drona across the dust, your Gandiva slips from trembling fingers. Shri Krishna reveals the cosmic Vishwaroopa and speaks the Song Celestial.",
+      choices: [
+        {
+          id: "bhishma_nishkama",
+          label: "Rise in Nishkama Karma—bow inwardly to Bhishma while upholding justice on the field",
+          dharmaDelta: +25,
+          karunaDelta: +20,
+          tapasDelta: +25,
+          kshatraDelta: +15,
+          hpDelta: +25,
+          flag: "gita_awakened",
+          boonSummary: "+25 Dharma · Gita Clarity (Unlocks Ultimate 'Vishwaroopa' Form)",
+          consequence:
+            "Bhishma secretly reveals how his vow can be honored; when he falls upon a bed of arrows, he imparts the Shanti Parva wisdom.",
+          wisdom:
+            "Bhagavad Gita 2.47: You have a right to action alone, never to its fruits."
+        },
+        {
+          id: "bhishma_hesitate",
+          label: "Fight half-heartedly in sorrow or strike out in personal bitterness",
+          dharmaDelta: -15,
+          karunaDelta: -10,
+          tapasDelta: -15,
+          kshatraDelta: +15,
+          hpDelta: -15,
+          flag: "clouded_mind",
+          boonSummary: "+15 Kshatra · -15 Tapas & Harder Chakravyuha Phase",
+          consequence:
+            "Doubt weakens the Pandava line until Abhimanyu's sacrifice jolts the camp awake.",
+          wisdom:
+            "Moha (delusion) disguises itself as mercy when duty calls."
+        }
+      ]
+    },
+    {
+      id: "dvapara-chakravyuha",
+      parva: "Drona Parva",
+      title: "Chapter VI · The Seven Rings of Chakravyuha",
+      location: "Kurukshetra Center",
+      speaker: "Abhimanyu, Krishna & Arjuna",
+      playableRole: "arjuna",
+      dilemma:
+        "Young Abhimanyu pierced six rings of the spinning Chakravyuha alone before falling surrounded by seven Maharathis. Grief threatens to consume your focus as sunset approaches on Jayadratha's vow.",
+      choices: [
+        {
+          id: "drona_sthitaprajna",
+          label: "Transform grief into Sthitaprajna—breach the Chakravyuha with Krishna's precision before dusk",
+          dharmaDelta: +20,
+          karunaDelta: +18,
+          tapasDelta: +22,
+          kshatraDelta: +18,
+          hpDelta: +20,
+          flag: "chakravyuha_mastered",
+          boonSummary: "+22 Tapas · +25% Speed & Chakravyuha Breaker Shockwave",
+          consequence:
+            "Krishna's solar eclipse strategy draws Jayadratha out; Ghatotkacha sacrifices himself to exhaust Karna's Vasavi Shakti.",
+          wisdom:
+            "Sthitaprajna: Steady wisdom channels unbearable sorrow into unstoppable clarity."
+        },
+        {
+          id: "drona_fury",
+          label: "Charge recklessly into the spinning formation without strategy",
+          dharmaDelta: -14,
+          karunaDelta: -10,
+          tapasDelta: -12,
+          kshatraDelta: +26,
+          hpDelta: -15,
+          flag: "reckless_charge",
+          boonSummary: "+26 Kshatra · Heavy Burst Damage, -15 Prana",
+          consequence:
+            "You break the outer vanguard through sheer fury, paying heavily in wounds before Karna's chariot arrives.",
+          wisdom:
+            "From unchecked anger arises delusion; from delusion, loss of judgment."
+        }
+      ]
+    },
+    {
+      id: "dvapara-finale",
+      parva: "Karna & Sauptika Parva",
+      title: "Chapter VII · The Sunken Wheel & Brahmastra Restraint",
+      location: "Crimson Dusk of Kurukshetra",
+      speaker: "Shri Krishna, Karna & Arjuna",
+      playableRole: "arjuna",
+      dilemma:
+        "Karna's chariot wheel sinks into the earth. Later, Ashwatthama hurls an unrecallable Brahmastra toward the unborn child Parikshit. You know how to summon and withdraw the cosmic weapon.",
+      choices: [
+        {
+          id: "karna_restraint",
+          label: "Honor Karna's tragic greatness, fulfill Krishna's reckoning, and recall your Brahmastra to save the world",
+          dharmaDelta: +25,
+          karunaDelta: +25,
+          tapasDelta: +25,
+          kshatraDelta: +15,
+          hpDelta: +30,
+          flag: "parikshit_saved",
+          boonSummary: "+25 Dharma · Cosmic Restraint (+40% Ultimate Power & Full Heal)",
+          consequence:
+            "Peace descends over Kurukshetra; Krishna shields Parikshit, and Yudhishthira ascends to mend a broken world.",
+          wisdom:
+            "True mastery is knowing when to withhold the weapon capable of ending all life."
+        },
+        {
+          id: "karna_escalation",
+          label: "Let the twin Brahmastras collide across the sky to leave no survivor",
           dharmaDelta: -25,
-          tapasDelta: -30,
-          hpDelta: -20,
-          wisdom: "Unchecked escalation destroys the very world Dharma seeks to preserve."
+          karunaDelta: -22,
+          tapasDelta: -25,
+          kshatraDelta: +28,
+          hpDelta: -15,
+          flag: "scorched_kurukshetra",
+          boonSummary: "+28 Kshatra · Cataclysmic Finale, Ashen Ending",
+          consequence:
+            "Victory arrives atop a charred plain—reminding every age of the terrible cost of unrestrained war.",
+          wisdom:
+            "When two cosmic weapons collide without restraint, even victory tastes of ashes."
         }
       ]
     }
@@ -226,10 +595,63 @@ export const DHARMA_CHAPTERS = {
 };
 
 export function applyDharmaChoice(state, choice) {
+  const flags = { ...(state.flags || {}) };
+  if (choice.flag) flags[choice.flag] = true;
+  const choicesMade = [...(state.choicesMade || []), { id: choice.id || choice.label, label: choice.label, flag: choice.flag || null }];
   return {
     ...state,
-    dharma: Math.max(0, Math.min(100, state.dharma + (choice.dharmaDelta || 0))),
-    tapas: Math.max(0, Math.min(state.maxTapas, state.tapas + (choice.tapasDelta || 0))),
-    hp: Math.max(1, Math.min(state.maxHp, state.hp + (choice.hpDelta || 0)))
+    dharma: Math.max(0, Math.min(100, (state.dharma ?? 50) + (choice.dharmaDelta || 0))),
+    karuna: Math.max(0, Math.min(100, (state.karuna ?? 50) + (choice.karunaDelta || 0))),
+    tapas: Math.max(0, Math.min(state.maxTapas || 100, (state.tapas ?? 100) + (choice.tapasDelta || 0))),
+    kshatra: Math.max(0, Math.min(100, (state.kshatra ?? 50) + (choice.kshatraDelta || 0))),
+    hp: Math.max(1, Math.min(state.maxHp || 100, (state.hp ?? 100) + (choice.hpDelta || 0))),
+    flags,
+    choicesMade
+  };
+}
+
+export function computeSagaEnding(yugaId, axes = {}) {
+  const dharma = axes.dharma ?? 50;
+  const karuna = axes.karuna ?? 50;
+  const kshatra = axes.kshatra ?? 50;
+  if (yugaId === "treta") {
+    if (dharma >= 80 && karuna >= 70) {
+      return {
+        title: "MARYADA PURUSHOTTAMA · DAWN OF RAM RAJYA",
+        subtitle: "Your compassion, restraint, and fidelity to every vow healed Lanka and crowned Ayodhya in golden peace.",
+        tier: "Mythic Dharma Ending"
+      };
+    }
+    if (kshatra >= 75 && dharma < 55) {
+      return {
+        title: "THE IRON CONQUEROR OF LANKA",
+        subtitle: "Ravana fell before your unstoppable wrath, yet Ayodhya rules by awe and steel rather than gentle harmony.",
+        tier: "Fierce Kshatra Ending"
+      };
+    }
+    return {
+      title: "VICTOR OF THE TRETA CHRONICLE",
+      subtitle: "Through trial and tempest you shattered Lanka's Maya and restored the path of righteousness.",
+      tier: "Balanced Saga Ending"
+    };
+  }
+  if (dharma >= 80 && karuna >= 70) {
+    return {
+      title: "PARTHASARATHI'S LIGHT · NISHKAMA VICTORY",
+      subtitle: "Guided by the Song Celestial, you mastered grief, pierced the Chakravyuha, and saved the future lineage of Bharata.",
+      tier: "Mythic Gita Ending"
+    };
+  }
+  if (kshatra >= 75 && dharma < 55) {
+    return {
+      title: "ASHES OF KURUKSHETRA",
+      subtitle: "No Kaurava maharathi survived your fury, yet the scorched plain echoes the heavy price of unchecked escalation.",
+      tier: "Tragic Valor Ending"
+    };
+  }
+  return {
+    title: "CHAMPION OF DVAPARA YUGA",
+    subtitle: "Across eighteen days of storm and sacrifice, your Gandiva upheld the turning of the Yuga.",
+    tier: "Balanced Saga Ending"
   };
 }

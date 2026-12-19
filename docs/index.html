@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Yuga Chronicles · Dharma & Astra Action-RPG</title>
+  <meta name="theme-color" content="#09090b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <title>Yuga Chronicles · Ramayana &amp; Mahabharata Living Saga</title>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
@@ -11,11 +15,10 @@
     h1, h2, h3, .cinzel { font-family: 'Cinzel', serif; letter-spacing: 0.04em; }
     canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; cursor: crosshair; }
 
-    /* Full-bleed animated title backdrop */
     #titleBackdrop {
       position: fixed; inset: -4%; z-index: 18;
       background-size: cover; background-position: center;
-      filter: brightness(0.42) saturate(1.15);
+      filter: brightness(0.4) saturate(1.18);
       transition: background-image 0.5s ease;
       animation: kenBurns 24s ease-in-out infinite alternate;
       pointer-events: none;
@@ -24,68 +27,79 @@
       0% { transform: scale(1) translate(0, 0); }
       100% { transform: scale(1.08) translate(-1.5%, -1%); }
     }
-    #emberCanvas {
-      position: fixed; inset: 0; z-index: 19; pointer-events: none;
-    }
+    #emberCanvas { position: fixed; inset: 0; z-index: 19; pointer-events: none; }
 
     .overlay {
       position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-      background: radial-gradient(circle at center, rgba(12,12,16,0.45), rgba(9,9,11,0.88));
-      z-index: 20; padding: 20px; overflow-y: auto;
+      background: radial-gradient(circle at center, rgba(12,12,16,0.45), rgba(9,9,11,0.9));
+      z-index: 20; padding: 18px; overflow-y: auto;
     }
     .hidden { display: none !important; }
     .panel {
-      max-width: 960px; width: 100%; background: rgba(17, 17, 21, 0.84);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(245, 158, 11, 0.42); border-radius: 16px;
-      padding: 26px; box-shadow: 0 28px 70px rgba(0,0,0,0.88);
+      max-width: 1020px; width: 100%; max-height: 94vh; overflow-y: auto;
+      background: rgba(15, 17, 24, 0.88); backdrop-filter: blur(12px);
+      border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 16px;
+      padding: 24px; box-shadow: 0 28px 70px rgba(0,0,0,0.9);
     }
-    .yuga-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 18px 0; }
+    .yuga-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
     .yuga-card {
       border-radius: 12px; overflow: hidden; border: 2px solid #27272a;
       cursor: pointer; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; background: rgba(24,24,27,0.9);
     }
-    .yuga-card.active { border-color: #f59e0b; transform: translateY(-3px); box-shadow: 0 10px 30px rgba(245,158,11,0.22); }
-    .yuga-card img { width: 100%; height: 144px; object-fit: cover; opacity: 0.9; display: block; }
-    .yuga-card-body { padding: 14px; }
+    .yuga-card.active { border-color: #f59e0b; transform: translateY(-3px); box-shadow: 0 10px 30px rgba(245,158,11,0.24); }
+    .yuga-card img { width: 100%; height: 132px; object-fit: cover; opacity: 0.92; display: block; }
+    .yuga-card-body { padding: 12px 14px; }
     .btn {
       background: linear-gradient(135deg, #d97706, #b45309); color: #fff; border: none;
-      padding: 12px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px;
+      padding: 11px 18px; border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 13.5px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
     }
+    .btn.primary-3d { background: linear-gradient(135deg, #f59e0b, #dc2626); box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35); }
     .btn:hover { filter: brightness(1.12); }
     .btn-ghost {
-      background: rgba(39,39,42,0.85); border: 1px solid #3f3f46; color: #e4e4e7;
+      background: rgba(39,39,42,0.88); border: 1px solid #3f3f46; color: #e4e4e7;
       padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; text-decoration: none; font-size: 13px;
     }
+    .btn-ghost:hover { border-color: #fbbf24; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+    .loadout-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 10px; }
+    .loadout-chip {
+      background: rgba(24,24,27,0.92); border: 1.5px solid #3f3f46; border-radius: 10px;
+      padding: 9px 12px; cursor: pointer; color: #e4e4e7; text-align: left; flex: 1; min-width: 180px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .loadout-chip.active { border-color: #fbbf24; background: rgba(245,158,11,0.16); }
+    .role-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid #fbbf24; flex-shrink: 0; }
+
     #hud {
       position: fixed; inset: 0; pointer-events: none; z-index: 10;
       display: flex; flex-direction: column; justify-content: space-between; padding: 14px 18px;
     }
     .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-    .bars { width: 250px; background: rgba(9,9,11,0.78); padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12); }
+    .bars { width: 270px; background: rgba(9,9,11,0.82); padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); }
     .bar-track { height: 9px; background: #27272a; border-radius: 99px; overflow: hidden; margin-top: 4px; }
     .bar-fill-hp { height: 100%; background: linear-gradient(90deg, #dc2626, #f59e0b); transition: width 0.1s; }
     .bar-fill-tapas { height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); transition: width 0.1s; }
     .hud-center { text-align: center; flex: 1; }
     .boss-bar { max-width: 440px; margin: 6px auto 0; background: rgba(9,9,11,0.88); padding: 6px 12px; border-radius: 8px; border: 1px solid #dc2626; }
-    .hud-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
-    .astra-bar { display: flex; gap: 8px; pointer-events: auto; }
+    .hud-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+    .astra-bar { display: flex; gap: 8px; pointer-events: auto; flex-wrap: wrap; }
     .astra-slot {
-      background: rgba(9,9,11,0.85); border: 1px solid #3f3f46; border-radius: 8px;
-      padding: 7px 10px; min-width: 100px; font-size: 11px; cursor: pointer;
+      background: rgba(9,9,11,0.88); border: 1px solid #3f3f46; border-radius: 8px;
+      padding: 7px 10px; min-width: 106px; font-size: 11px; cursor: pointer;
     }
     .story-box {
       background: rgba(245, 158, 11, 0.1); border-left: 3px solid #fbbf24;
-      padding: 12px 14px; border-radius: 0 8px 8px 0; margin: 12px 0 16px;
+      padding: 12px 14px; border-radius: 0 8px 8px 0; margin: 10px 0 14px;
     }
-    .boon-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 12px; }
+    .boon-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 10px; }
     .boon-card {
       background: #18181b; border: 1px solid rgba(245,158,11,0.4); border-radius: 10px;
-      padding: 16px; cursor: pointer; text-align: left; color: #f4f4f5;
+      padding: 14px; cursor: pointer; text-align: left; color: #f4f4f5;
     }
     .boon-card:hover { border-color: #fde047; background: #27272a; }
+    .boon-card.selected { border-color: #38bdf8; background: rgba(56,189,248,0.12); }
     .shop-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid #27272a; }
+    .codex-item { padding: 10px 12px; border-bottom: 1px solid #27272a; }
     #touchControls { position: fixed; inset: 0; pointer-events: none; z-index: 15; }
     #joyZone {
       position: fixed; left: 20px; bottom: 86px; width: 120px; height: 120px;
@@ -95,25 +109,33 @@
     .touch-actions { position: fixed; right: 18px; bottom: 84px; display: grid; grid-template-columns: repeat(2, 64px); gap: 10px; pointer-events: auto; }
     .touch-btn {
       height: 58px; border-radius: 50%; border: 2px solid rgba(251,191,36,0.55);
-      background: rgba(24,24,27,0.82); color: #fef08a; font-weight: 700; font-size: 11px;
+      background: rgba(24,24,27,0.82); color: #fef08a; font-weight: 700; font-size: 11px; touch-action: none;
     }
-    .loadout-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 4px; }
-    .loadout-chip {
-      background: rgba(24,24,27,0.92); border: 1.5px solid #3f3f46; border-radius: 10px;
-      padding: 8px 12px; cursor: pointer; color: #e4e4e7; text-align: left; flex: 1; min-width: 175px;
-    }
-    .loadout-chip.active { border-color: #fbbf24; background: rgba(245,158,11,0.16); }
+    .touch-btn.ult { grid-column: span 2; height: 42px; border-radius: 999px; border-color: #e879f9; color: #f5d0fe; background: rgba(88,28,135,0.72); }
     .hud-portrait {
       width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
       border: 2px solid #fbbf24; background: #18181b; flex-shrink: 0;
     }
     .bars-wrap { display: flex; align-items: center; gap: 10px; }
+    @media (max-width: 720px) {
+      .panel { padding: 14px; border-radius: 12px; }
+      #hud { padding: 8px 10px; }
+      .hud-top { flex-wrap: wrap; gap: 6px; }
+      .bars { width: 100%; max-width: 220px; padding: 7px 9px; }
+      .hud-portrait { width: 34px; height: 34px; }
+      .hud-center { order: 3; width: 100%; flex-basis: 100%; }
+      #desktopHints { display: none; }
+      .astra-slot { min-width: 82px; padding: 5px 7px; font-size: 10px; }
+      #joyZone { left: 12px; bottom: 72px; width: 104px; height: 104px; }
+      #joyKnob { left: 32px; top: 32px; width: 40px; height: 40px; }
+      .touch-actions { right: 12px; bottom: 70px; grid-template-columns: repeat(2, 56px); gap: 8px; }
+      .touch-btn { height: 50px; font-size: 10px; }
+    }
   </style>
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
 
-  <!-- Animated Title Backdrop & Embers -->
   <div id="titleBackdrop" style="background-image:url('./assets/treta_scene.png')"></div>
   <canvas id="emberCanvas"></canvas>
 
@@ -123,20 +145,30 @@
       <div class="bars bars-wrap">
         <img id="hudPortrait" class="hud-portrait" src="./assets/rama_portrait.png" alt="Hero" onerror="this.style.display='none'" />
         <div style="flex:1;">
-        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
-          <span>PRANA (HP)</span><span id="hpText">120/120</span>
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;">
+            <span>PRANA (HP)</span><span id="hpText">120/120</span>
+          </div>
+          <div class="bar-track"><div id="hpFill" class="bar-fill-hp" style="width:100%"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-top:6px;">
+            <span>TAPAS</span><span id="tapasText">100</span>
+          </div>
+          <div class="bar-track"><div id="tapasFill" class="bar-fill-tapas" style="width:100%"></div></div>
+          <div style="font-size:11px;color:#fbbf24;margin-top:6px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="display:inline-flex;align-items:center;gap:5px;"><img id="allyPortrait" src="" alt="Ally" style="width:18px;height:18px;border-radius:50%;object-fit:cover;border:1px solid #fbbf24;display:none;" onerror="this.style.display='none'" />Ally: <b id="allyText"></b></span>
+            <span id="karmaMini" style="color:#93c5fd;font-size:10px;">D:50 K:50</span>
+          </div>
         </div>
-        <div class="bar-track"><div id="hpFill" class="bar-fill-hp" style="width:100%"></div></div>
-        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-top:7px;">
-          <span>TAPAS</span><span id="tapasText">100</span>
-        </div>
-        <div class="bar-track"><div id="tapasFill" class="bar-fill-tapas" style="width:100%"></div></div>
-        <div style="font-size:11px;color:#fbbf24;margin-top:6px;"><span style="display:inline-flex;align-items:center;gap:6px;vertical-align:middle;"><img id="allyPortrait" src="" alt="Ally" style="width:20px;height:20px;border-radius:50%;object-fit:cover;border:1px solid #fbbf24;display:none;" onerror="this.style.display='none'" />Ally: <b id="allyText"></b></span></div></div></div>
+      </div>
 
       <div class="hud-center">
-        <div id="stageLabel" class="cinzel" style="font-size:15px;color:#fbbf24;font-weight:800;"></div>
-        <div id="bossBox" class="boss-bar hidden" style="display:flex;align-items:center;gap:10px;"><img id="bossPortrait" src="" alt="Boss" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #dc2626;display:none;" onerror="this.style.display='none'" /><div style="flex:1;"><div id="bossName" class="cinzel" style="font-size:12px;color:#fca5a5;"></div>
-          <div class="bar-track"><div id="bossFill" class="bar-fill-hp" style="width:100%"></div></div></div></div>
+        <div id="stageLabel" class="cinzel" style="font-size:14.5px;color:#fbbf24;font-weight:800;"></div>
+        <div id="bossBox" class="boss-bar hidden" style="display:flex;align-items:center;gap:10px;">
+          <img id="bossPortrait" src="" alt="Boss" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #dc2626;display:none;" onerror="this.style.display='none'" />
+          <div style="flex:1;">
+            <div id="bossName" class="cinzel" style="font-size:12px;color:#fca5a5;"></div>
+            <div class="bar-track"><div id="bossFill" class="bar-fill-hp" style="width:100%"></div></div>
+          </div>
+        </div>
       </div>
 
       <div style="text-align:right;pointer-events:auto;">
@@ -151,8 +183,8 @@
 
     <div class="hud-bottom">
       <div id="astraBar" class="astra-bar"></div>
-      <div id="desktopHints" style="background:rgba(9,9,11,0.75);padding:8px 12px;border-radius:8px;font-size:11px;color:#a1a1aa;">
-        <b>WASD</b> Move · <b>Click</b> Shoot · <b>F/E</b> Melee Combo · <b>Right-Click/K</b> Parry · <b>Space</b> Dash · <b>1-3</b> Astra
+      <div id="desktopHints" style="background:rgba(9,9,11,0.78);padding:8px 12px;border-radius:8px;font-size:11px;color:#a1a1aa;">
+        <b>WASD</b> Move · <b>Click</b> Shoot · <b>F/E</b> Melee · <b>Right-Click/Q/K</b> Parry · <b>Space</b> Dash · <b>1-4</b> Astras &amp; Ultimate
       </div>
     </div>
   </div>
@@ -165,19 +197,20 @@
       <button id="tFire" class="touch-btn">BOW</button>
       <button id="tParry" class="touch-btn">PARRY</button>
       <button id="tDash" class="touch-btn">DASH</button>
+      <button id="tUlt" class="touch-btn ult">DIVYA-ROOPA [4]</button>
     </div>
   </div>
 
-  <!-- TITLE OVERLAY -->
+  <!-- TITLE SAGA HUB -->
   <div id="titleOverlay" class="overlay">
     <div class="panel">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <div>
           <h1 style="margin:0;color:#fbbf24;font-size:30px;">YUGA CHRONICLES</h1>
-          <div style="color:#d4d4d8;font-size:13px;">Mythic Action-RPG · 6-Stage Campaigns, Mini-Bosses, AI Allies & Divyastras</div>
+          <div style="color:#d4d4f8;font-size:13px;">Live the Ramayana &amp; Mahabharata · 3D Living World, Vyuha Warfare &amp; Consequence-Driven Dharma</div>
         </div>
         <div style="background:rgba(24,24,27,0.9);border:1px solid #f59e0b;padding:8px 14px;border-radius:8px;">
-          Punya (Karma): <b id="punyaBank" style="color:#fbbf24;">0</b>
+          Punya (Karma Bank): <b id="punyaBank" style="color:#fbbf24;">0</b>
         </div>
       </div>
 
@@ -185,45 +218,67 @@
         <div class="yuga-card active" data-yuga="treta">
           <img src="./assets/treta_scene.png" alt="Treta Yuga" />
           <div class="yuga-card-body">
-            <h3 style="margin:0;color:#fbbf24;">Treta Yuga · Shri Rama</h3>
-            <p style="margin:6px 0 0;font-size:12px;color:#d4d4d8;">Ally: <b>Hanuman</b> · Face <b>Indrajit</b> & <b>Ravana</b> in Lanka.</p>
+            <h3 style="margin:0;color:#fbbf24;">Treta Yuga · Ramayana</h3>
+            <p style="margin:5px 0 0;font-size:12px;color:#d4d4d8;">7 Kandas: Mithila, Ayodhya, Dandaka, Ram Setu &amp; Lanka. Face <b>Indrajit</b> &amp; <b>Ravana</b>.</p>
           </div>
         </div>
         <div class="yuga-card" data-yuga="dvapara">
           <img src="./assets/dvapara_scene.png" alt="Dvapara Yuga" />
           <div class="yuga-card-body">
-            <h3 style="margin:0;color:#60a5fa;">Dvapara Yuga · Arjuna</h3>
-            <p style="margin:6px 0 0;font-size:12px;color:#d4d4d8;">Ally: <b>Shri Krishna</b> · Face <b>Bhishma</b> & <b>Karna</b> at Kurukshetra.</p>
+            <h3 style="margin:0;color:#60a5fa;">Dvapara Yuga · Mahabharata</h3>
+            <p style="margin:5px 0 0;font-size:12px;color:#d4d4d8;">7 Parvas: Rangabhoomi, Sabha, Gita, Chakravyuha &amp; Dusk. Face <b>Bhishma</b> &amp; <b>Karna</b>.</p>
           </div>
         </div>
       </div>
 
-      <div style="font-size:12px;color:#fbbf24;font-weight:700;margin-top:6px;" class="cinzel">Choose Weapon Loadout</div>
+      <div style="font-size:12px;color:#fbbf24;font-weight:700;margin-top:4px;" class="cinzel">1. Embody Character Perspective</div>
+      <div id="roleRow" class="loadout-row"></div>
+
+      <div style="font-size:12px;color:#fbbf24;font-weight:700;margin-top:4px;" class="cinzel">2. Choose Sacred Weapon Loadout</div>
       <div id="loadoutRow" class="loadout-row"></div>
+
       <div class="btn-row">
-        <button id="playCampaignBtn" class="btn">Play 6-Stage Campaign</button>
-        <button id="playEndlessBtn" class="btn-ghost">Endless Yuddha Mode</button>
+        <a id="enter3dBtn" href="./arena.html?yuga=treta&role=rama" class="btn primary-3d">Enter Living 3D World (Chariot · Vimana · Parry)</a>
+        <button id="playCampaignBtn" class="btn">Play 6-Stage Combat Saga</button>
+        <button id="playEndlessBtn" class="btn-ghost">Endless Yuddha</button>
         <button id="openShopBtn" class="btn-ghost">Tapasya Upgrades</button>
-        <a href="./arena.html" class="btn-ghost">3D Arena (Beta)</a>
+        <button id="openCodexBtn" class="btn-ghost">Dharma Codex</button>
       </div>
     </div>
   </div>
 
-  <!-- STORY & BOON MODAL -->
+  <!-- STORY, DHARMA CHOICE & BOON MODAL -->
   <div id="boonOverlay" class="overlay hidden">
     <div class="panel">
-      <h2 style="margin:0;color:#fbbf24;">Dharma-Sankata · Choose Your Path</h2>
+      <div id="chapterMeta" style="font-size:11px;color:#38bdf8;font-weight:700;text-transform:uppercase;"></div>
+      <h2 id="boonModalTitle" style="margin:4px 0 0;color:#fbbf24;">Dharma-Sankata · Live Your Choice</h2>
       <div id="storyBox" class="story-box hidden">
         <div id="storySpeaker" class="cinzel" style="font-size:12px;color:#fbbf24;font-weight:800;"></div>
-        <div id="storyQuote" style="font-size:14px;color:#f4f4f5;margin-top:4px;font-style:italic;"></div>
+        <div id="storyQuote" style="font-size:13.5px;color:#f4f4f5;margin-top:4px;line-height:1.5;"></div>
       </div>
+      <div id="chapterChoiceWrap" class="hidden" style="margin-bottom:14px;">
+        <div style="font-size:12px;color:#fde047;font-weight:700;margin-bottom:6px;" class="cinzel">Step 1: Choose Your Dharma Path</div>
+        <div id="chapterChoicesGrid" class="boon-grid"></div>
+      </div>
+      <div style="font-size:12px;color:#fde047;font-weight:700;" class="cinzel">Step 2: Claim Sacred Boon to Advance</div>
       <div id="boonGrid" class="boon-grid"></div>
+    </div>
+  </div>
+
+  <!-- CODEX MODAL -->
+  <div id="codexOverlay" class="overlay hidden">
+    <div class="panel" style="max-width:780px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;color:#fbbf24;">Chronicle Codex · All Kandas &amp; Parvas</h2>
+        <button id="closeCodexBtn" class="btn-ghost">Close</button>
+      </div>
+      <div id="codexBody" style="margin-top:12px;"></div>
     </div>
   </div>
 
   <!-- SHOP MODAL -->
   <div id="shopOverlay" class="overlay hidden">
-    <div class="panel" style="max-width:620px;">
+    <div class="panel" style="max-width:640px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <h2 style="margin:0;color:#fbbf24;">Tapasya Upgrades</h2>
         <span>Punya: <b id="shopPunya" style="color:#fbbf24;">0</b></span>
@@ -235,15 +290,19 @@
 
   <!-- END SCREEN -->
   <div id="endOverlay" class="overlay hidden">
-    <div class="panel" style="max-width:500px;text-align:center;">
-      <h2 id="endTitle" style="margin:0;color:#fbbf24;font-size:28px;"></h2>
-      <p id="endStats" style="color:#d4d4d8;margin:14px 0;"></p>
+    <div class="panel" style="max-width:560px;text-align:center;">
+      <div id="endTier" style="font-size:12px;color:#38bdf8;font-weight:700;text-transform:uppercase;"></div>
+      <h2 id="endTitle" style="margin:6px 0;color:#fbbf24;font-size:26px;"></h2>
+      <p id="endSubtitle" style="color:#e4e4e7;font-size:13.5px;line-height:1.55;margin:8px 0;"></p>
+      <p id="endStats" style="color:#a1a1aa;margin:12px 0;font-size:13px;"></p>
       <button id="returnTitleBtn" class="btn">Return to Chronicle</button>
     </div>
   </div>
 
   <script type="module">
     import { UPGRADES, WEAPON_LOADOUTS, YUGA_CAMPAIGNS } from './src/combatData.js';
+    import { PLAYABLE_ROLES } from './src/gameState.js';
+    import { DHARMA_CHAPTERS } from './src/dharmaStories.js';
     import { SoundEngine } from './src/audio.js';
     import { YugaGame } from './src/gameEngine.js';
 
@@ -253,7 +312,9 @@
 
     let save = loadSave();
     let selectedYuga = 'treta';
+    let selectedRole = 'rama';
     let selectedWeapon = 'bow';
+    let selectedChapterChoice = null;
     let touchVisible = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
     const sound = new SoundEngine();
 
@@ -264,7 +325,10 @@
     };
     syncPunya();
 
-    // Floating Golden Embers on Title Screen
+    const sync3dLink = () => {
+      $('enter3dBtn').href = `./arena.html?yuga=${encodeURIComponent(selectedYuga)}&role=${encodeURIComponent(selectedRole)}`;
+    };
+
     const ec = $('emberCanvas');
     const ectx = ec.getContext('2d');
     const embers = Array.from({ length: 45 }, () => ({
@@ -295,14 +359,45 @@
     };
     drawEmbers();
 
+    const renderRoles = () => {
+      const roles = PLAYABLE_ROLES[selectedYuga] || [];
+      if (!roles.some((r) => r.id === selectedRole)) selectedRole = roles[0].id;
+      const row = $('roleRow');
+      row.innerHTML = '';
+      roles.forEach((r) => {
+        const btn = document.createElement('button');
+        btn.className = 'loadout-chip' + (r.id === selectedRole ? ' active' : '');
+        btn.innerHTML = `<img class="role-avatar" src="${r.portrait}" alt="${r.name}" /><div><b style="color:#fbbf24;">${r.name}</b><div style="font-size:11px;color:#a1a1aa;margin-top:2px;">${r.title} · ${r.ultimateName}</div></div>`;
+        btn.onclick = () => { selectedRole = r.id; renderRoles(); sync3dLink(); };
+        row.appendChild(btn);
+      });
+      sync3dLink();
+    };
+
+    const renderLoadouts = () => {
+      const row = $('loadoutRow');
+      row.innerHTML = '';
+      WEAPON_LOADOUTS.forEach((w) => {
+        const btn = document.createElement('button');
+        btn.className = 'loadout-chip' + (w.id === selectedWeapon ? ' active' : '');
+        btn.innerHTML = `<div><b style="color:#fbbf24;">${w.name}</b><div style="font-size:11px;color:#a1a1aa;margin-top:2px;">${w.desc}</div></div>`;
+        btn.onclick = () => { selectedWeapon = w.id; renderLoadouts(); };
+        row.appendChild(btn);
+      });
+    };
+
     document.querySelectorAll('.yuga-card').forEach((card) => {
       card.addEventListener('click', () => {
         document.querySelectorAll('.yuga-card').forEach((c) => c.classList.remove('active'));
         card.classList.add('active');
         selectedYuga = card.dataset.yuga;
         $('titleBackdrop').style.backgroundImage = `url('./assets/${selectedYuga === 'treta' ? 'treta_scene.png' : 'dvapara_scene.png'}')`;
+        renderRoles();
       });
     });
+
+    renderRoles();
+    renderLoadouts();
 
     const showTitleVisuals = (show) => {
       $('titleBackdrop').classList.toggle('hidden', !show);
@@ -315,7 +410,10 @@
         $('hpFill').style.width = `${(h.hp / h.maxHp) * 100}%`;
         $('tapasText').textContent = h.tapas;
         $('tapasFill').style.width = `${(h.tapas / h.maxTapas) * 100}%`;
-        allyText.textContent = h.companionName; const ap = allyPortrait; if (ap && h.companionPortrait) { ap.style.display = 'inline-block'; ap.src = h.companionPortrait; }
+        $('allyText').textContent = h.companionName;
+        $('karmaMini').textContent = `D:${h.dharma} K:${h.karuna} X:${h.kshatra}`;
+        const ap = $('allyPortrait');
+        if (ap && h.companionPortrait) { ap.style.display = 'inline-block'; ap.src = h.companionPortrait; }
         $('stageLabel').textContent = h.stageName;
         $('scoreText').textContent = h.score;
         $('comboText').textContent = h.combo > 1 ? `${h.combo}x COMBO` : '';
@@ -324,11 +422,13 @@
           $('bossBox').classList.remove('hidden');
           $('bossName').textContent = `${h.boss.name} · ${h.boss.title}`;
           $('bossFill').style.width = `${Math.max(0, (h.boss.hp / h.boss.maxHp) * 100)}%`;
+          const bp = $('bossPortrait');
+          if (bp && h.boss.portrait) { bp.style.display = 'block'; bp.src = h.boss.portrait; }
         } else {
           $('bossBox').classList.add('hidden');
         }
 
-        $('astraBar').innerHTML = h.astras.map((a, idx) => {
+        const astraHtml = h.astras.map((a, idx) => {
           const cd = h.astraCds[idx];
           const ready = cd <= 0 && h.tapas >= a.cost;
           return `<div class="astra-slot" data-astra="${idx}" style="border-color:${ready ? a.color : '#3f3f46'};opacity:${ready ? 1 : 0.55}">
@@ -336,18 +436,54 @@
             <span style="color:#a1a1aa;">${cd > 0 ? cd.toFixed(1) + 's' : a.cost + ' Tapas'}</span>
           </div>`;
         }).join('');
-        $('astraBar').querySelectorAll('.astra-slot').forEach((el) => {
+        const ultReady = h.ultimateCd <= 0 && h.tapas >= 70;
+        const ultSlot = `<div class="astra-slot" id="ultSlot" style="border-color:${h.ultimateActive ? '#fef08a' : (ultReady ? '#e879f9' : '#3f3f46')};opacity:${ultReady || h.ultimateActive ? 1 : 0.55}">
+          <b>[4] ${h.ultimateName}</b><br/>
+          <span style="color:#e879f9;">${h.ultimateActive ? 'ACTIVE!' : (h.ultimateCd > 0 ? h.ultimateCd.toFixed(1) + 's' : '70 Tapas')}</span>
+        </div>`;
+        $('astraBar').innerHTML = astraHtml + ultSlot;
+        $('astraBar').querySelectorAll('.astra-slot[data-astra]').forEach((el) => {
           el.onclick = () => game.tryAstra(Number(el.dataset.astra));
         });
+        const uEl = $('ultSlot');
+        if (uEl) uEl.onclick = () => game.tryUltimate();
       },
-      onChooseBoon: (boons, story) => {
-        if (story) {
+      onChooseBoon: (boons, story, chapter) => {
+        selectedChapterChoice = null;
+        if (chapter) {
+          $('chapterMeta').textContent = `${chapter.kanda || chapter.parva || ''} · ${chapter.location || ''}`;
+          $('boonModalTitle').textContent = chapter.title;
           $('storyBox').classList.remove('hidden');
-          $('storySpeaker').textContent = story.speaker;
-          $('storyQuote').textContent = `"${story.quote}"`;
+          $('storySpeaker').textContent = chapter.speaker;
+          $('storyQuote').textContent = chapter.dilemma;
+          $('chapterChoiceWrap').classList.remove('hidden');
+          $('chapterChoicesGrid').innerHTML = '';
+          chapter.choices.forEach((ch, idx) => {
+            const cBtn = document.createElement('button');
+            cBtn.className = 'boon-card' + (idx === 0 ? ' selected' : '');
+            if (idx === 0) selectedChapterChoice = ch;
+            cBtn.innerHTML = `<div style="font-size:13px;font-weight:700;color:#fef08a;">${ch.label}</div>
+              <div style="font-size:11.5px;color:#38bdf8;margin-top:6px;">${ch.boonSummary || ''}</div>`;
+            cBtn.onclick = () => {
+              selectedChapterChoice = ch;
+              $('chapterChoicesGrid').querySelectorAll('.boon-card').forEach((b) => b.classList.remove('selected'));
+              cBtn.classList.add('selected');
+            };
+            $('chapterChoicesGrid').appendChild(cBtn);
+          });
         } else {
-          $('storyBox').classList.add('hidden');
+          $('chapterMeta').textContent = '';
+          $('boonModalTitle').textContent = 'Dharma-Sankata · Choose Your Path';
+          $('chapterChoiceWrap').classList.add('hidden');
+          if (story) {
+            $('storyBox').classList.remove('hidden');
+            $('storySpeaker').textContent = story.speaker;
+            $('storyQuote').textContent = `"${story.quote}"`;
+          } else {
+            $('storyBox').classList.add('hidden');
+          }
         }
+
         const shuffled = [...boons].sort(() => Math.random() - 0.5).slice(0, 3);
         $('boonGrid').innerHTML = '';
         shuffled.forEach((b) => {
@@ -358,19 +494,21 @@
             <div style="font-size:13px;color:#38bdf8;font-weight:600;">${b.effectText}</div>`;
           btn.onclick = () => {
             $('boonOverlay').classList.add('hidden');
-            game.applyBoonAndNextStage(b);
+            game.applyBoonAndNextStage(b, selectedChapterChoice);
           };
           $('boonGrid').appendChild(btn);
         });
         $('boonOverlay').classList.remove('hidden');
       },
-      onVictory: (score, punya) => {
+      onVictory: (score, punya, ending, karma) => {
         save.punya += punya; writeSave(save); syncPunya();
         $('hud').classList.add('hidden');
         $('touchControls').classList.add('hidden');
         showTitleVisuals(true);
-        $('endTitle').textContent = 'DHARMA TRIUMPHS';
-        $('endStats').textContent = `Score: ${score} · Punya Earned: +${punya}`;
+        $('endTier').textContent = ending ? ending.tier : 'DHARMA VICTORY';
+        $('endTitle').textContent = ending ? ending.title : 'DHARMA TRIUMPHS';
+        $('endSubtitle').textContent = ending ? ending.subtitle : '';
+        $('endStats').textContent = `Score: ${score} · Punya Earned: +${punya}${karma ? ` · Dharma ${karma.dharma} | Karuna ${karma.karuna} | Kshatra ${karma.kshatra}` : ''}`;
         $('endOverlay').classList.remove('hidden');
       },
       onGameOver: (score, punya) => {
@@ -378,32 +516,24 @@
         $('hud').classList.add('hidden');
         $('touchControls').classList.add('hidden');
         showTitleVisuals(true);
+        $('endTier').textContent = 'SAGA CONTINUES';
         $('endTitle').textContent = 'FALLEN IN BATTLE';
+        $('endSubtitle').textContent = 'Channel your salvaged Punya into Tapasya Upgrades and rise again.';
         $('endStats').textContent = `Score: ${score} · Punya Salvaged: +${punya}`;
         $('endOverlay').classList.remove('hidden');
       }
     });
 
-    const renderLoadouts = () => {
-      const row = $('loadoutRow');
-      if (!row) return;
-      row.innerHTML = '';
-      WEAPON_LOADOUTS.forEach((w) => {
-        const btn = document.createElement('button');
-        btn.className = 'loadout-chip' + (w.id === selectedWeapon ? ' active' : '');
-        btn.innerHTML = `<b style="color:#fbbf24;">${w.name}</b><div style="font-size:11px;color:#a1a1aa;margin-top:2px;">${w.desc}</div>`;
-        btn.onclick = () => { selectedWeapon = w.id; renderLoadouts(); };
-        row.appendChild(btn);
-      });
-    };
-    renderLoadouts();
     const launch = (endless) => {
       $('titleOverlay').classList.add('hidden');
       showTitleVisuals(false);
       $('hud').classList.remove('hidden');
       if (touchVisible) $('touchControls').classList.remove('hidden');
-      const hpImg = hudPortrait; if (hpImg) { hpImg.style.display='block'; hpImg.src = YUGA_CAMPAIGNS[selectedYuga].portrait; }
-      game.start(selectedYuga, save.upgrades, endless, selectedWeapon);
+      const roles = PLAYABLE_ROLES[selectedYuga] || [];
+      const role = roles.find((r) => r.id === selectedRole) || roles[0];
+      const hpImg = $('hudPortrait');
+      if (hpImg && role) { hpImg.style.display = 'block'; hpImg.src = role.portrait; }
+      game.start(selectedYuga, save.upgrades, endless, selectedWeapon, selectedRole);
     };
     $('playCampaignBtn').onclick = () => launch(false);
     $('playEndlessBtn').onclick = () => launch(true);
@@ -415,6 +545,18 @@
       const m = sound.toggleMute();
       $('muteBtn').textContent = m ? 'Audio: OFF' : 'Audio: ON';
     };
+
+    $('openCodexBtn').onclick = () => {
+      const chapters = DHARMA_CHAPTERS[selectedYuga] || [];
+      $('codexBody').innerHTML = chapters.map((ch) => `
+        <div class="codex-item">
+          <div style="font-size:11px;color:#38bdf8;font-weight:700;">${ch.kanda || ch.parva || ''} · ${ch.location || ''}</div>
+          <div class="cinzel" style="color:#fbbf24;font-weight:800;font-size:15px;">${ch.title}</div>
+          <div style="font-size:12.5px;color:#d4d4d8;margin-top:4px;">${ch.dilemma}</div>
+        </div>`).join('');
+      $('codexOverlay').classList.remove('hidden');
+    };
+    $('closeCodexBtn').onclick = () => $('codexOverlay').classList.add('hidden');
 
     const joyZone = $('joyZone');
     const joyKnob = $('joyKnob');
@@ -430,15 +572,23 @@
       joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
       game.setTouchMove(dx / maxR, dy / maxR);
     };
-    joyZone.addEventListener('touchstart', (e) => { e.preventDefault(); handleJoy(e.touches[0]); });
-    joyZone.addEventListener('touchmove', (e) => { e.preventDefault(); handleJoy(e.touches[0]); });
-    joyZone.addEventListener('touchend', () => { joyKnob.style.transform = 'translate(0,0)'; game.setTouchMove(0, 0); });
+    const resetJoy = () => { joyKnob.style.transform = 'translate(0,0)'; game.setTouchMove(0, 0); };
+    joyZone.addEventListener('touchstart', (e) => { e.preventDefault(); if (e.touches[0]) handleJoy(e.touches[0]); });
+    joyZone.addEventListener('touchmove', (e) => { e.preventDefault(); if (e.touches[0]) handleJoy(e.touches[0]); });
+    joyZone.addEventListener('touchend', resetJoy);
+    joyZone.addEventListener('touchcancel', resetJoy);
 
     $('tFire').addEventListener('touchstart', (e) => { e.preventDefault(); game.setTouchFire(true); });
     $('tFire').addEventListener('touchend', () => game.setTouchFire(false));
+    $('tFire').addEventListener('touchcancel', () => game.setTouchFire(false));
     $('tMelee').addEventListener('touchstart', (e) => { e.preventDefault(); game.tryMelee(); });
     $('tParry').addEventListener('touchstart', (e) => { e.preventDefault(); game.tryParry(); });
     $('tDash').addEventListener('touchstart', (e) => { e.preventDefault(); game.tryDash(); });
+    const tUlt = $('tUlt');
+    if (tUlt) tUlt.addEventListener('touchstart', (e) => { e.preventDefault(); game.tryUltimate(); });
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+      touchVisible = true;
+    }
 
     const renderShop = () => {
       syncPunya();

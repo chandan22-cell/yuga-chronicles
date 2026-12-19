@@ -4,11 +4,14 @@ export const YUGAS = {
     title: "Treta Yuga",
     epic: "Ramayana",
     hero: "Shri Rama",
-    companion: "Lakshmana",
+    companion: "Hanuman",
     chariotName: "Royal Ratha",
-    bossName: "Maricha (Mayavi Rakshasa)",
-    scoutName: "Rakshasa Scouts",
-    dialogue: "Lakshmana: Brother Rama, Rakshasa scouts prowl Dandaka Forest. Beware Maricha's golden illusion near the northern ridge!",
+    vimanaName: "Pushpaka Vimana",
+    bossName: "Ravana · Dashanana",
+    miniBossName: "Indrajit · Meghanada",
+    scoutName: "Rakshasa Vanguards",
+    dialogue:
+      "Hanuman: Prabhu, Lanka's Maya thickens across Dandaka and the Ram Setu shore. Speak with me [F] to walk the Dharma Chapters, mount the Ratha [E], or soar in the Pushpaka Vimana [V]!",
     skyTop: 0x3b6fa0,
     skyHorizon: 0xd9a86c,
     groundHex: 0x264423,
@@ -16,7 +19,13 @@ export const YUGAS = {
     accentHex: 0xf4b942,
     heroTunic: 0x2c68b8,
     heroCape: 0xf0a830,
-    bannerColor: 0xf59e0b
+    bannerColor: 0xf59e0b,
+    zones: [
+      { id: "ayodhya", name: "Ayodhya & Mithila Mandapa", center: [0, 12], radius: 26 },
+      { id: "dandaka", name: "Dandaka Banyan Forest", center: [-26, -16], radius: 28 },
+      { id: "ramsetu", name: "Dhanushkodi & Ram Setu", center: [0, -36], radius: 24 },
+      { id: "lanka", name: "Golden Citadel of Lanka", center: [0, -64], radius: 30 }
+    ]
   },
   dvapara: {
     id: "dvapara",
@@ -25,9 +34,12 @@ export const YUGAS = {
     hero: "Arjuna",
     companion: "Shri Krishna",
     chariotName: "Kapidhvaja Chariot",
-    bossName: "Kaurava Maharathi",
-    scoutName: "Kaurava Vanguards",
-    dialogue: "Shri Krishna: Partha, lift your Gandiva. Stand firm in Dharma; the Kaurava Maharathi awaits beyond the river!",
+    vimanaName: "Garuda-Vega Aerial Ratha",
+    bossName: "Karna · Radheya",
+    miniBossName: "Bhishma Pitamaha",
+    scoutName: "Kaurava Maharathis",
+    dialogue:
+      "Shri Krishna: Partha, lift your Gandiva. Stand between the armies, face the Chakravyuha [Vyuha Ring], and choose Dharma without attachment to fruit!",
     skyTop: 0x1e2b48,
     skyHorizon: 0xc26d4a,
     groundHex: 0x3d3326,
@@ -35,41 +47,168 @@ export const YUGAS = {
     accentHex: 0xe67e22,
     heroTunic: 0x9b2226,
     heroCape: 0xe6b84c,
-    bannerColor: 0xd97706
+    bannerColor: 0xd97706,
+    zones: [
+      { id: "hastinapura", name: "Hastinapura Dharma Sabha", center: [0, 12], radius: 26 },
+      { id: "kurukshetra", name: "Kurukshetra Dust Plain", center: [-24, -14], radius: 28 },
+      { id: "chakravyuha", name: "Seven-Ring Chakravyuha", center: [0, -38], radius: 24 },
+      { id: "dusk", name: "Horizon of the Final Duel", center: [0, -64], radius: 30 }
+    ]
   }
 };
 
-export const ASTRAS = {
-  agneyastra: { id: "agneyastra", label: "Agneyastra", cost: 25, damage: 45, radius: 10 },
-  varunastra: { id: "varunastra", label: "Varunastra Heal", cost: 20, heal: 30, radius: 8 },
-  brahmastra: { id: "brahmastra", label: "Brahmastra", cost: 50, damage: 95, radius: 18 }
+export const PLAYABLE_ROLES = {
+  treta: [
+    {
+      id: "rama",
+      name: "Shri Rama",
+      title: "Maryada Purushottama",
+      glb: "rama.glb",
+      portrait: "./assets/rama_portrait.png",
+      tunicHex: 0x2c68b8,
+      speedMult: 1.05,
+      dmgMult: 1.1,
+      meleeMult: 1.0,
+      maxHp: 120,
+      ultimateName: "Aditya Hridayam",
+      desc: "Balanced Kodanda celestial archery & radiant Dharma parry"
+    },
+    {
+      id: "hanuman",
+      name: "Hanuman",
+      title: "Vayuputra · Sankatmochan",
+      glb: "companion.glb",
+      portrait: "./assets/hanuman_portrait.png",
+      tunicHex: 0xea580c,
+      speedMult: 1.22,
+      dmgMult: 0.95,
+      meleeMult: 1.55,
+      maxHp: 155,
+      ultimateName: "Panchamukhi Vayu Slam",
+      desc: "High-speed leap, crushing Gada shockwaves & immense Prana"
+    },
+    {
+      id: "lakshmana",
+      name: "Lakshmana",
+      title: "Sheshanaga Avatar",
+      glb: "rama.glb",
+      portrait: "./assets/rama_portrait.png",
+      tunicHex: 0xca8a04,
+      speedMult: 1.15,
+      dmgMult: 1.18,
+      meleeMult: 1.25,
+      maxHp: 115,
+      ultimateName: "Aindrastra Barrage",
+      desc: "Fierce rapid-fire volleys & lethal close-quarters blade combos"
+    }
+  ],
+  dvapara: [
+    {
+      id: "arjuna",
+      name: "Arjuna",
+      title: "Gandiva-Dhari · Savyasachi",
+      glb: "arjuna.glb",
+      portrait: "./assets/arjuna_portrait.png",
+      tunicHex: 0x9b2226,
+      speedMult: 1.08,
+      dmgMult: 1.15,
+      meleeMult: 1.0,
+      maxHp: 120,
+      ultimateName: "Pashupatastra Resonance",
+      desc: "Pinpoint Ekagrata bow mastery & all-seeking Astra storms"
+    },
+    {
+      id: "krishna",
+      name: "Shri Krishna",
+      title: "Parthasarathi · Yogeshwara",
+      glb: "companion.glb",
+      portrait: "./assets/krishna_portrait.png",
+      tunicHex: 0x1d4ed8,
+      speedMult: 1.12,
+      dmgMult: 1.2,
+      meleeMult: 1.15,
+      maxHp: 135,
+      ultimateName: "Vishwaroopa Sudarshana",
+      desc: "Cosmic Sudarshana Chakra orbit, rapid Tapas & Gita enlightenment"
+    },
+    {
+      id: "bhima",
+      name: "Bhima",
+      title: "Vrikodara · Gada Colossus",
+      glb: "companion.glb",
+      portrait: "./assets/bhishma_portrait.png",
+      tunicHex: 0x7c2d12,
+      speedMult: 0.96,
+      dmgMult: 0.92,
+      meleeMult: 1.65,
+      maxHp: 170,
+      ultimateName: "Vayu-Kshatra Earthbreaker",
+      desc: "Unmatched Gada cleave, massive health pool & Chakravyuha shatter"
+    }
+  ]
 };
 
-export function createInitialState(yugaId = "treta") {
+export const ASTRAS = {
+  agneyastra: { id: "agneyastra", label: "Agneyastra", cost: 25, damage: 48, radius: 11 },
+  varunastra: { id: "varunastra", label: "Varunastra Heal", cost: 20, heal: 34, radius: 9 },
+  brahmastra: { id: "brahmastra", label: "Brahmastra", cost: 50, damage: 110, radius: 19 },
+  ultimate: { id: "ultimate", label: "Divya-Roopa Ultimate", cost: 70, damage: 165, radius: 26 }
+};
+
+export function createInitialState(yugaId = "treta", roleId = null) {
   const safeId = YUGAS[yugaId] ? yugaId : "treta";
+  const roles = PLAYABLE_ROLES[safeId];
+  const role = roles.find((r) => r.id === roleId) || roles[0];
   return {
     yugaId: safeId,
-    hp: 100,
-    maxHp: 100,
+    roleId: role.id,
+    hp: role.maxHp,
+    maxHp: role.maxHp,
     tapas: 100,
     maxTapas: 100,
     dharma: 50,
+    karuna: 50,
+    kshatra: 50,
+    posture: 100,
+    maxPosture: 100,
     defeated: 0,
     scoutsDefeated: 0,
-    scoutsTotal: 3,
+    scoutsTotal: 6,
     talkedToCompanion: false,
+    chaptersCompleted: 0,
+    totalChapters: 7,
     rodeChariot: false,
+    flewVimana: false,
+    miniBossDefeated: false,
     bossAwakened: false,
     bossDefeated: false,
-    bossHp: 220,
-    bossMaxHp: 220,
-    inChariot: false
+    bossHp: 380,
+    bossMaxHp: 380,
+    inChariot: false,
+    inVimana: false,
+    ultimateTimer: 0,
+    currentZone: YUGAS[safeId].zones[0].name,
+    flags: {},
+    choicesMade: []
   };
 }
 
 export function switchYugaState(state, targetYugaId) {
   const nextId = targetYugaId || (state.yugaId === "treta" ? "dvapara" : "treta");
   return createInitialState(nextId);
+}
+
+export function switchRoleState(state, roleId) {
+  const roles = PLAYABLE_ROLES[state.yugaId] || PLAYABLE_ROLES.treta;
+  const role = roles.find((r) => r.id === roleId);
+  if (!role) return state;
+  const hpRatio = state.hp / Math.max(1, state.maxHp);
+  return {
+    ...state,
+    roleId: role.id,
+    maxHp: role.maxHp,
+    hp: Math.max(1, Math.round(role.maxHp * hpRatio))
+  };
 }
 
 export function canCastAstra(state, astraId) {
@@ -90,6 +229,10 @@ export function castAstraState(state, astraId) {
   if (astra.heal) {
     next.hp = Math.min(next.maxHp, next.hp + astra.heal);
   }
+  if (astraId === "ultimate") {
+    next.ultimateTimer = 8.0;
+    next.hp = Math.min(next.maxHp, next.hp + 20);
+  }
   return { ok: true, astra, state: next };
 }
 
@@ -97,19 +240,24 @@ export function getChronicleObjectives(state) {
   const yuga = YUGAS[state.yugaId];
   return [
     {
-      id: "talk",
-      label: `Speak with ${yuga.companion} [F]`,
-      done: Boolean(state.talkedToCompanion)
+      id: "chapters",
+      label: `Live Dharma Chapters (${state.chaptersCompleted || 0}/${state.totalChapters || 7}) [C/F]`,
+      done: (state.chaptersCompleted || 0) >= (state.totalChapters || 7)
     },
     {
       id: "ratha",
-      label: `Ride ${yuga.chariotName} [E]`,
-      done: Boolean(state.rodeChariot)
+      label: `Command ${yuga.chariotName} [E] or Vimana [V]`,
+      done: Boolean(state.rodeChariot || state.flewVimana)
     },
     {
       id: "scouts",
-      label: `Repel ${state.scoutsTotal} ${yuga.scoutName} (${Math.min(state.scoutsDefeated, state.scoutsTotal)}/${state.scoutsTotal})`,
+      label: `Break Vyuha & Defeat ${yuga.scoutName} (${Math.min(state.scoutsDefeated, state.scoutsTotal)}/${state.scoutsTotal})`,
       done: state.scoutsDefeated >= state.scoutsTotal
+    },
+    {
+      id: "miniboss",
+      label: `Defeat ${yuga.miniBossName}`,
+      done: Boolean(state.miniBossDefeated)
     },
     {
       id: "boss",

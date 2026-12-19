@@ -5,6 +5,7 @@ export class SoundEngine {
     this.droneOsc = null;
     this.droneGain = null;
     this.beatTimer = null;
+    this.fluteTimer = null;
     this.beatStep = 0;
     this.bossMode = false;
   }
@@ -53,6 +54,52 @@ export class SoundEngine {
     });
 
     this.startBattleBeat();
+    this.startBansuriMotif();
+  }
+
+  startBansuriMotif() {
+    if (this.fluteTimer) return;
+    // Raga Bhupali pentatonic notes (Sa Re Ga Pa Dha)
+    const notes = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25];
+    const playNote = () => {
+      if (!this.muted && this.ctx && this.ctx.state === 'running' && !this.bossMode) {
+        const now = this.ctx.currentTime;
+        const freq = notes[Math.floor(Math.random() * notes.length)];
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq * 0.98, now);
+        osc.frequency.linearRampToValueAtTime(freq, now + 0.14);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.028, now + 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.9);
+      }
+      this.fluteTimer = setTimeout(playNote, 2400 + Math.random() * 1800);
+    };
+    this.fluteTimer = setTimeout(playNote, 1200);
+  }
+
+  playSitarPluck() {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    [329.63, 392.0, 523.25].forEach((f, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, now + idx * 0.08);
+      gain.gain.setValueAtTime(0.07, now + idx * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.42);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now + idx * 0.08);
+      osc.stop(now + idx * 0.08 + 0.45);
+    });
   }
 
   startBattleBeat() {
@@ -61,7 +108,6 @@ export class SoundEngine {
       if (!this.muted && this.ctx && this.ctx.state === 'running') {
         const now = this.ctx.currentTime;
         const step = this.beatStep % 8;
-        // Dha-Dhin-Na-Tin rhythmic pulse (faster/deeper in Boss Mode)
         const isDha = step === 0 || step === 4;
         const isAccent = this.bossMode && (step === 2 || step === 6);
         if (isDha || isAccent) {
@@ -77,7 +123,6 @@ export class SoundEngine {
           osc.start(now);
           osc.stop(now + 0.17);
         }
-        // Subtle tabla rim / manjira chime
         if (step % 2 === 1) {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
@@ -210,7 +255,7 @@ export class SoundEngine {
     osc.stop(now + 1.15);
   }
 }
-// Backwards-compatible singleton for 3D Arena (world3d.js)
+
 const _sharedEngine = new SoundEngine();
 export const yugaAudio = new Proxy(_sharedEngine, {
   get(target, prop) {

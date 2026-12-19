@@ -1,0 +1,17 @@
+{
+  "name": "Yuga Chronicles — Ramayana & Mahabharata",
+  "short_name": "YugaChronicles",
+  "description": "Live the Ramayana (Treta Yuga) and Mahabharata (Dvapara Yuga) in a 3D living world and 6-stage action-RPG with branching Dharma choices.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

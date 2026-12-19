@@ -2,82 +2,162 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Yuga Chronicles — Cloud 3D &amp; Dharma RPG</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="theme-color" content="#070b12" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <title>Yuga Chronicles · Living 3D Epic (Ramayana &amp; Mahabharata)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { overflow: hidden; background: #070b12; color: #f8fafc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { overflow: hidden; background: #070b12; color: #f8fafc; font-family: 'Inter', system-ui, sans-serif; user-select: none; }
+    h1, h2, h3, h4, .cinzel { font-family: 'Cinzel', serif; letter-spacing: 0.04em; }
     #viewport { position: fixed; inset: 0; }
     #reticle {
       position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      width: 18px; height: 18px; border: 2px solid rgba(250, 204, 21, 0.75);
+      width: 22px; height: 22px; border: 2px solid rgba(250, 204, 21, 0.78);
       border-radius: 50%; pointer-events: none; z-index: 8;
-      box-shadow: 0 0 10px rgba(250, 204, 21, 0.35);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.4);
     }
     #reticle::after {
       content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
       width: 4px; height: 4px; background: #fde047; border-radius: 50%;
     }
     .panel {
-      position: fixed; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(10px);
-      border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 12px 14px; z-index: 10;
+      position: fixed; background: rgba(11, 15, 25, 0.82); backdrop-filter: blur(12px);
+      border: 1px solid rgba(251, 191, 36, 0.28); border-radius: 14px; padding: 12px 14px; z-index: 10;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
     }
-    #hud-left { top: 16px; left: 16px; width: 265px; }
-    #heroTitle { font-weight: 700; font-size: 14px; color: #fbbf24; margin-bottom: 8px; }
-    .stat-row { display: flex; justify-content: space-between; font-size: 12px; margin-top: 6px; }
-    .bar-bg { height: 7px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; margin-top: 3px; }
-    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.2s; }
-    #hpBar { background: linear-gradient(90deg, #22c55e, #4ade80); }
-    #tapasBar { background: linear-gradient(90deg, #0ea5e9, #38bdf8); }
-    #objectivesWrap { margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 8px; }
-    #objectivesWrap h4 { font-size: 12px; color: #e2e8f0; margin-bottom: 4px; }
-    #objectivesList { list-style: none; font-size: 11.5px; color: #94a3b8; line-height: 1.55; }
-    #objectivesList li.done { color: #4ade80; text-decoration: line-through; }
+    #hud-left { top: 14px; left: 14px; width: 295px; }
+    .hero-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    #heroPortrait { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid #fbbf24; background: #1e293b; }
+    #heroTitle { font-weight: 800; font-size: 13.5px; color: #fbbf24; }
+    #zoneBadge { font-size: 11px; color: #93c5fd; margin-top: 2px; }
+    .stat-row { display: flex; justify-content: space-between; font-size: 11.5px; margin-top: 6px; color: #e2e8f0; }
+    .bar-bg { height: 7px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; margin-top: 3px; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.15s; }
+    #hpBar { background: linear-gradient(90deg, #dc2626, #f59e0b); }
+    #tapasBar { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+    .axes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .axis-pill { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 4px 6px; text-align: center; font-size: 10.5px; }
+    .axis-pill b { display: block; color: #fde047; font-size: 12px; }
+    .role-row { display: flex; gap: 5px; margin-top: 8px; }
+    .role-chip {
+      flex: 1; padding: 5px 4px; font-size: 10.5px; font-weight: 700; border-radius: 7px;
+      background: rgba(30, 41, 59, 0.85); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.14); cursor: pointer;
+    }
+    .role-chip.active { background: rgba(217, 119, 6, 0.35); border-color: #fbbf24; color: #fef08a; }
+    #objectivesWrap { margin-top: 9px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 7px; }
+    #objectivesWrap h4 { font-size: 11px; color: #fbbf24; margin-bottom: 4px; }
+    #objectivesList { list-style: none; font-size: 11px; color: #cbd5e1; line-height: 1.55; }
+    #objectivesList li.done { color: #4ade80; text-decoration: line-through; opacity: 0.78; }
 
-    #hud-right { top: 16px; right: 16px; width: 195px; text-align: center; }
-    #defeatedVal { font-size: 12px; font-weight: 600; margin-bottom: 6px; text-align: right; }
-    #minimap { width: 155px; height: 155px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); display: block; margin: 0 auto 8px; }
-    .btn-row { display: flex; gap: 6px; margin-top: 6px; }
-    button {
-      flex: 1; background: rgba(30, 41, 59, 0.92); color: #f8fafc;
-      border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; padding: 6px 8px;
-      font-size: 11.5px; font-weight: 600; cursor: pointer;
+    #hud-top-center {
+      top: 14px; left: 50%; transform: translateX(-50%); width: min(440px, 38vw);
+      text-align: center; padding: 8px 14px; display: none;
     }
-    button.gold { background: rgba(180, 83, 9, 0.88); border-color: rgba(251, 191, 36, 0.5); }
+    #hud-top-center.visible { display: block; }
+    #bossBarBg { height: 9px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; margin-top: 5px; }
+    #bossBarFill { height: 100%; background: linear-gradient(90deg, #991b1b, #ef4444, #fbbf24); width: 100%; transition: width 0.15s; }
+
+    #hud-right { top: 14px; right: 14px; width: 222px; text-align: center; }
+    #defeatedVal { font-size: 11.5px; font-weight: 700; color: #fde68a; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    #minimap { width: 184px; height: 150px; border-radius: 8px; border: 1px solid rgba(251,191,36,0.28); display: block; margin: 0 auto 8px; }
+    .btn-row { display: flex; gap: 6px; margin-top: 6px; }
+    button, .btn-link {
+      flex: 1; background: rgba(30, 41, 59, 0.92); color: #f8fafc; text-decoration: none; text-align: center;
+      border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 6px 8px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    button:hover, .btn-link:hover { border-color: #fbbf24; }
+    button.gold { background: linear-gradient(135deg, #d97706, #b45309); border-color: rgba(251, 191, 36, 0.65); color: #fff; }
 
     #toast {
-      position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(251, 191, 36, 0.45);
-      color: #fef3c7; padding: 8px 16px; border-radius: 999px; font-size: 13px;
-      opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 20;
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(251, 191, 36, 0.65);
+      color: #fef3c7; padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 25; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
     }
     #toast.visible { opacity: 1; }
 
-    #controlsBar {
-      bottom: 14px; left: 50%; transform: translateX(-50%);
-      display: flex; gap: 8px; font-size: 11.5px; color: #cbd5e1; padding: 8px 12px;
+    #bottomDock {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 7px; z-index: 10; max-width: 96vw;
     }
-    .keychip { background: rgba(255,255,255,0.08); padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); }
+    #astraDock {
+      position: static; transform: none;
+      display: flex; gap: 8px; padding: 7px 10px;
+    }
+    .astra-pill {
+      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 9px; padding: 5px 10px; font-size: 11px; cursor: pointer; text-align: center; min-width: 110px;
+    }
+    .astra-pill b { color: #fde047; display: block; }
+    .astra-pill span { color: #94a3b8; font-size: 10px; }
+
+    #controlsBar {
+      position: static; transform: none;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-size: 11px; color: #cbd5e1; padding: 6px 10px;
+    }
+    .keychip { background: rgba(255,255,255,0.08); padding: 3px 7px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); }
 
     .modal {
-      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.76);
-      backdrop-filter: blur(6px); z-index: 30; align-items: center; justify-content: center;
+      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(8px); z-index: 30; align-items: center; justify-content: center; padding: 16px;
     }
     .modal.open { display: flex; }
     .modal-card {
-      width: min(580px, 92vw); background: #0f172a; border: 1px solid rgba(251, 191, 36, 0.45);
-      border-radius: 16px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+      width: min(680px, 95vw); max-height: 90vh; overflow-y: auto;
+      background: linear-gradient(180deg, #0f172a, #090d16);
+      border: 1px solid rgba(251, 191, 36, 0.5); border-radius: 16px; padding: 24px;
+      box-shadow: 0 28px 80px rgba(0,0,0,0.75);
     }
     .choice-btn {
-      width: 100%; text-align: left; padding: 11px 14px; font-size: 13.5px; margin-top: 8px;
-      background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(251, 191, 36, 0.35); border-radius: 10px;
+      width: 100%; text-align: left; padding: 12px 14px; font-size: 13px; margin-top: 9px;
+      background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(251, 191, 36, 0.4); border-radius: 10px; line-height: 1.45;
     }
+    .choice-btn:hover { background: rgba(51, 65, 85, 0.95); border-color: #fde047; }
     #dharmaWisdom {
-      display: none; margin-top: 14px; padding: 12px 14px; border-radius: 10px;
-      background: rgba(251, 191, 36, 0.1); border-left: 3px solid #fbbf24; font-size: 13.5px; color: #fef3c7;
+      display: none; margin-top: 14px; padding: 14px; border-radius: 10px;
+      background: rgba(251, 191, 36, 0.12); border-left: 3px solid #fbbf24; font-size: 13px; color: #fef3c7; line-height: 1.55;
     }
+    .ledger-item { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 12.5px; }
     .asset-list { list-style: none; font-size: 12.5px; line-height: 1.7; margin: 10px 0; color: #cbd5e1; }
-    .prompt-box { background: #1e293b; padding: 10px; border-radius: 8px; font-size: 12px; color: #fde68a; margin-top: 8px; line-height: 1.5; }
+    #mobileHudToggle {
+      display: none; position: fixed; top: 10px; right: 10px; z-index: 22;
+      padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(15, 23, 42, 0.92); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.55);
+    }
+    #touch3dControls { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 12; }
+    .dpad3d {
+      position: fixed; left: 12px; bottom: 78px; display: grid;
+      grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 5px; pointer-events: auto;
+    }
+    .actions3d {
+      position: fixed; right: 12px; bottom: 78px; display: grid;
+      grid-template-columns: repeat(2, 58px); gap: 6px; pointer-events: auto;
+    }
+    .t3d-btn {
+      border-radius: 12px; border: 1.5px solid rgba(251, 191, 36, 0.55);
+      background: rgba(15, 23, 42, 0.72); color: #fef08a; font-weight: 700; font-size: 10.5px;
+      touch-action: none; padding: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .t3d-btn:active { background: rgba(217, 119, 6, 0.55); }
+    @media (max-width: 900px) {
+      #mobileHudToggle { display: block; }
+      #controlsBar { display: none; }
+      #hud-left { top: 10px; left: 10px; width: min(230px, 60vw); padding: 8px 10px; }
+      #hud-right { top: 46px; right: 10px; width: 170px; padding: 8px; }
+      #minimap { width: 146px; height: 112px; }
+      #objectivesWrap, .axes-grid { display: none; }
+      body.hud-collapsed #hud-left, body.hud-collapsed #hud-right { display: none; }
+      #hud-top-center { top: 10px; width: 58vw; padding: 5px 10px; }
+      #astraDock { gap: 4px; padding: 5px 6px; max-width: 98vw; overflow-x: auto; }
+      .astra-pill { min-width: 82px; padding: 4px 6px; font-size: 10px; }
+      .astra-pill span { display: none; }
+      #touch3dControls { display: block; }
+    }
   </style>
 </head>
 <body>
@@ -85,62 +165,130 @@
   <div id="reticle"></div>
 
   <div id="hud-left" class="panel">
-    <div id="heroTitle">Shri Rama · Treta Yuga</div>
-    <div class="stat-row"><span>Prana (HP)</span><span id="hpVal">100/100</span></div>
+    <div class="hero-head">
+      <img id="heroPortrait" src="./assets/rama_portrait.png" alt="Hero" />
+      <div>
+        <div id="heroTitle" class="cinzel">Shri Rama · Treta Yuga</div>
+        <div id="zoneBadge">Ayodhya &amp; Mithila Mandapa</div>
+      </div>
+    </div>
+    <div class="stat-row"><span>Prana (HP)</span><span id="hpVal">120/120</span></div>
     <div class="bar-bg"><div id="hpBar" class="bar-fill" style="width:100%"></div></div>
-    <div class="stat-row"><span>Tapas (Astra)</span><span id="tapasVal">100/100</span></div>
+    <div class="stat-row"><span>Tapas (Astra Energy)</span><span id="tapasVal">100/100</span></div>
     <div class="bar-bg"><div id="tapasBar" class="bar-fill" style="width:100%"></div></div>
-    <div class="stat-row"><span>Dharma</span><span id="dharmaVal">50/100</span></div>
+    <div class="axes-grid">
+      <div class="axis-pill">Dharma<b id="dharmaVal">50</b></div>
+      <div class="axis-pill">Karuna<b id="karunaVal">50</b></div>
+      <div class="axis-pill">Kshatra<b id="kshatraVal">50</b></div>
+    </div>
+    <div id="roleRow" class="role-row"></div>
     <div id="objectivesWrap">
       <h4>Chronicle Objectives</h4>
       <ul id="objectivesList"></ul>
     </div>
   </div>
 
+  <div id="hud-top-center" class="panel">
+    <div id="bossLabel" class="cinzel" style="font-size:13px;color:#fca5a5;font-weight:800;"></div>
+    <div id="bossBarBg"><div id="bossBarFill"></div></div>
+  </div>
+
   <div id="hud-right" class="panel">
-    <div id="defeatedVal">Defeated: 0</div>
-    <canvas id="minimap" width="155" height="155"></canvas>
+    <div id="defeatedVal"><span>Defeated: 0</span><span id="chaptersVal">Ch 0/7</span></div>
+    <canvas id="minimap" width="184" height="150"></canvas>
     <div class="btn-row">
       <button id="switchBtn">Switch Yuga</button>
-      <button id="muteBtn">🔊 SFX</button>
+      <button id="muteBtn">SFX ON</button>
     </div>
     <div class="btn-row">
-      <button id="dharmaBtn" class="gold">📜 Dharma [C]</button>
-      <button id="modelsBtn">📦 3D Models</button>
+      <button id="dharmaBtn" class="gold">Dharma [C]</button>
+      <button id="ledgerBtn">Karma Log</button>
+    </div>
+    <div class="btn-row">
+      <button id="modelsBtn">3D Rig</button>
+      <a href="./index.html" class="btn-link">Saga Hub</a>
     </div>
   </div>
 
   <div id="toast"></div>
+  <button id="mobileHudToggle" type="button">HUD</button>
 
-  <div id="controlsBar" class="panel">
-    <span class="keychip">WASD Move · Space Dodge</span>
-    <span class="keychip">Right-Drag Look</span>
-    <span class="keychip">Click Arrow · [1/2/3] Astras</span>
-    <span class="keychip">[C] Dharma Story</span>
-    <span class="keychip">[E] Chariot · [F] Talk</span>
+  <div id="touch3dControls" aria-label="Touch controls">
+    <div class="dpad3d">
+      <div></div>
+      <button type="button" class="t3d-btn" data-key="w">▲</button>
+      <div></div>
+      <button type="button" class="t3d-btn" data-key="a">◀</button>
+      <button type="button" class="t3d-btn" data-tap="Space">DASH</button>
+      <button type="button" class="t3d-btn" data-key="d">▶</button>
+      <div></div>
+      <button type="button" class="t3d-btn" data-key="s">▼</button>
+      <div></div>
+    </div>
+    <div class="actions3d">
+      <button type="button" class="t3d-btn" id="t3dBow">BOW</button>
+      <button type="button" class="t3d-btn" data-tap="g">MELEE</button>
+      <button type="button" class="t3d-btn" data-tap="q">PARRY</button>
+      <button type="button" class="t3d-btn" data-tap="e">RATHA</button>
+      <button type="button" class="t3d-btn" data-tap="v">VIMANA</button>
+      <button type="button" class="t3d-btn" data-tap="c">DHARMA</button>
+    </div>
+  </div>
+
+  <div id="bottomDock">
+    <div id="astraDock" class="panel">
+      <div class="astra-pill" id="astraBtn1"><b>[1] Agneyastra</b><span>25 Tapas · Firestorm</span></div>
+      <div class="astra-pill" id="astraBtn2"><b>[2] Varunastra</b><span>20 Tapas · +34 Prana</span></div>
+      <div class="astra-pill" id="astraBtn3"><b>[3] Brahmastra</b><span>50 Tapas · Cosmic</span></div>
+      <div class="astra-pill" id="astraBtn4" style="border-color:#e879f9;"><b>[4] Divya-Roopa</b><span>70 Tapas · Ultimate</span></div>
+    </div>
+
+    <div id="controlsBar" class="panel">
+      <span class="keychip"><b>WASD</b> Move · <b>Space</b> Vayu-Dash</span>
+      <span class="keychip"><b>Right-Drag</b> Orbit Camera</span>
+      <span class="keychip"><b>Left-Click</b> Bow · <b>G</b> Melee · <b>Q</b> Parry</span>
+      <span class="keychip"><b>E</b> Ratha · <b>V</b> Vimana · <b>C/F</b> Dharma</span>
+    </div>
   </div>
 
   <div id="dharmaModal" class="modal">
     <div class="modal-card">
-      <div id="dharmaChapterTitle" style="font-size:13px;font-weight:700;color:#fbbf24;"></div>
-      <div id="dharmaSpeaker" style="font-size:12px;color:#94a3b8;margin-top:2px;"></div>
-      <div id="dharmaText" style="font-size:15px;line-height:1.55;margin:12px 0;"></div>
+      <div id="dharmaKanda" style="font-size:11px;text-transform:uppercase;color:#38bdf8;font-weight:700;"></div>
+      <div id="dharmaChapterTitle" class="cinzel" style="font-size:20px;font-weight:800;color:#fbbf24;margin-top:3px;"></div>
+      <div id="dharmaSpeaker" style="font-size:12px;color:#94a3b8;margin-top:3px;"></div>
+      <div id="dharmaText" style="font-size:14.5px;line-height:1.6;margin:14px 0;color:#f1f5f9;"></div>
       <div id="dharmaChoices"></div>
       <div id="dharmaWisdom"></div>
-      <div class="btn-row" style="margin-top:14px;"><button id="dharmaCloseBtn">Continue</button></div>
+      <div class="btn-row" style="margin-top:16px;"><button id="dharmaCloseBtn" class="gold">Continue Living the Saga</button></div>
+    </div>
+  </div>
+
+  <div id="ledgerModal" class="modal">
+    <div class="modal-card">
+      <h2 class="cinzel" style="color:#fbbf24;font-size:19px;">Karma &amp; Consequence Ledger</h2>
+      <p style="font-size:12.5px;color:#94a3b8;margin:6px 0 12px;">Every Dharma choice leaves ripples across your abilities, allies, bosses, and final Yuga ending.</p>
+      <div id="ledgerList"></div>
+      <div class="btn-row" style="margin-top:14px;"><button id="ledgerCloseBtn" class="gold">Return to World</button></div>
+    </div>
+  </div>
+
+  <div id="endingModal" class="modal">
+    <div class="modal-card" style="text-align:center;">
+      <div id="endingTier" style="font-size:12px;color:#38bdf8;font-weight:700;text-transform:uppercase;"></div>
+      <h2 id="endingTitle" class="cinzel" style="color:#fbbf24;font-size:24px;margin:8px 0;"></h2>
+      <p id="endingSub" style="font-size:14px;color:#e2e8f0;line-height:1.6;margin-bottom:14px;"></p>
+      <div id="endingAxes" class="axes-grid" style="margin-bottom:14px;"></div>
+      <div class="btn-row">
+        <button id="endingSwitchBtn" class="gold">Experience Other Yuga</button>
+        <button id="endingCloseBtn">Keep Exploring</button>
+      </div>
     </div>
   </div>
 
   <div id="modelsModal" class="modal">
     <div class="modal-card">
-      <h3 style="color:#fbbf24;font-size:16px;">Cloud 3D Human Pipeline (Tripo3D / Meshy + Mixamo)</h3>
+      <h3 class="cinzel" style="color:#fbbf24;font-size:16px;">3D Character &amp; Asset Status</h3>
       <ul id="assetStatusList" class="asset-list"></ul>
-      <div class="prompt-box">
-        <strong>1. Generate in Tripo3D.ai / Meshy.ai (Cloud GPU):</strong><br/>
-        • <em>rama.glb:</em> "Realistic ancient Indian prince warrior Shri Rama, blue-toned skin, golden mukut crown, silk dhoti, T-pose, PBR textures"<br/>
-        • <em>arjuna.glb:</em> "Realistic ancient Indian Kshatriya archer Arjuna, golden armor, crimson dhoti, T-pose, PBR textures"<br/>
-        <strong>2. Auto-rig in Mixamo.com</strong> (Idle/Walk/Run) → Export <code>.glb</code> into <code>docs/assets/</code> and refresh!
-      </div>
       <div class="btn-row" style="margin-top:14px;"><button id="modelsCloseBtn">Close</button></div>
     </div>
   </div>
@@ -148,26 +296,56 @@
   <script type="module">
     import { mountYugaWorld } from "./src/world3d.js";
     const minimap = document.getElementById("minimap");
+    const params = new URLSearchParams(window.location.search);
+    const initialYuga = params.get("yuga") === "dvapara" ? "dvapara" : "treta";
+    const initialRole = params.get("role") || null;
+
     mountYugaWorld(document.getElementById("viewport"), {
+      initialYuga,
+      initialRole,
+      heroPortrait: document.getElementById("heroPortrait"),
       heroTitle: document.getElementById("heroTitle"),
+      zoneBadge: document.getElementById("zoneBadge"),
       hpVal: document.getElementById("hpVal"),
       hpBar: document.getElementById("hpBar"),
       tapasVal: document.getElementById("tapasVal"),
       tapasBar: document.getElementById("tapasBar"),
       dharmaVal: document.getElementById("dharmaVal"),
-      defeatedVal: document.getElementById("defeatedVal"),
+      karunaVal: document.getElementById("karunaVal"),
+      kshatraVal: document.getElementById("kshatraVal"),
+      roleRow: document.getElementById("roleRow"),
       objectivesList: document.getElementById("objectivesList"),
+      bossHud: document.getElementById("hud-top-center"),
+      bossLabel: document.getElementById("bossLabel"),
+      bossBarFill: document.getElementById("bossBarFill"),
+      defeatedVal: document.getElementById("defeatedVal"),
       switchBtn: document.getElementById("switchBtn"),
       muteBtn: document.getElementById("muteBtn"),
       dharmaBtn: document.getElementById("dharmaBtn"),
+      ledgerBtn: document.getElementById("ledgerBtn"),
       modelsBtn: document.getElementById("modelsBtn"),
+      astraBtn1: document.getElementById("astraBtn1"),
+      astraBtn2: document.getElementById("astraBtn2"),
+      astraBtn3: document.getElementById("astraBtn3"),
+      astraBtn4: document.getElementById("astraBtn4"),
       dharmaModal: document.getElementById("dharmaModal"),
+      dharmaKanda: document.getElementById("dharmaKanda"),
       dharmaChapterTitle: document.getElementById("dharmaChapterTitle"),
       dharmaSpeaker: document.getElementById("dharmaSpeaker"),
       dharmaText: document.getElementById("dharmaText"),
       dharmaChoices: document.getElementById("dharmaChoices"),
       dharmaWisdom: document.getElementById("dharmaWisdom"),
       dharmaCloseBtn: document.getElementById("dharmaCloseBtn"),
+      ledgerModal: document.getElementById("ledgerModal"),
+      ledgerList: document.getElementById("ledgerList"),
+      ledgerCloseBtn: document.getElementById("ledgerCloseBtn"),
+      endingModal: document.getElementById("endingModal"),
+      endingTier: document.getElementById("endingTier"),
+      endingTitle: document.getElementById("endingTitle"),
+      endingSub: document.getElementById("endingSub"),
+      endingAxes: document.getElementById("endingAxes"),
+      endingSwitchBtn: document.getElementById("endingSwitchBtn"),
+      endingCloseBtn: document.getElementById("endingCloseBtn"),
       modelsModal: document.getElementById("modelsModal"),
       modelsCloseBtn: document.getElementById("modelsCloseBtn"),
       assetStatusList: document.getElementById("assetStatusList"),
@@ -175,6 +353,47 @@
       minimap,
       minimapCtx: minimap.getContext("2d")
     });
+
+    const hudToggle = document.getElementById("mobileHudToggle");
+    if (hudToggle) {
+      if (window.matchMedia && window.matchMedia("(max-width: 900px)").matches) {
+        document.body.classList.add("hud-collapsed");
+      }
+      hudToggle.addEventListener("click", () => {
+        document.body.classList.toggle("hud-collapsed");
+      });
+    }
+    const fireKey = (type, key) => {
+      const code = key === "Space" ? "Space" : "Key" + key.toUpperCase();
+      window.dispatchEvent(new KeyboardEvent(type, { key: key === "Space" ? " " : key, code, bubbles: true }));
+    };
+    document.querySelectorAll("[data-key]").forEach((btn) => {
+      const k = btn.dataset.key;
+      const down = (e) => { e.preventDefault(); fireKey("keydown", k); };
+      const up = (e) => { e.preventDefault(); fireKey("keyup", k); };
+      btn.addEventListener("touchstart", down, { passive: false });
+      btn.addEventListener("touchend", up, { passive: false });
+      btn.addEventListener("touchcancel", up, { passive: false });
+    });
+    document.querySelectorAll("[data-tap]").forEach((btn) => {
+      const k = btn.dataset.tap;
+      btn.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        fireKey("keydown", k);
+        setTimeout(() => fireKey("keyup", k), 60);
+      }, { passive: false });
+    });
+    const bowBtn = document.getElementById("t3dBow");
+    if (bowBtn) {
+      bowBtn.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        const canvas = document.querySelector("#viewport canvas");
+        if (canvas) {
+          canvas.dispatchEvent(new MouseEvent("mousedown", { button: 0, bubbles: true }));
+          canvas.dispatchEvent(new MouseEvent("mouseup", { button: 0, bubbles: true }));
+        }
+      }, { passive: false });
+    }
   </script>
 </body>
 </html>
