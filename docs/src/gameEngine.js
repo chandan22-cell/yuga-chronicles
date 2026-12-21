@@ -61,8 +61,14 @@ export class YugaGame {
   setTouchFire(active) { this.touchFire = active; }
 
   triggerShake(mag = 6, duration = 0.14) {
-    this.shakeMag = Math.max(this.shakeMag || 0, mag);
-    this.shakeTime = Math.max(this.shakeTime || 0, duration);
+    if (!this.shakeOffset) this.shakeOffset = { x: 0, y: 0 };
+    if (mag >= (this.shakeMag || 0) || (this.shakeTime || 0) <= 0) {
+      this.shakeMag = mag;
+      this.shakeDuration = Math.max(duration, 0.01);
+      this.shakeTime = Math.max(this.shakeTime || 0, duration);
+    } else {
+      this.shakeTime = Math.max(this.shakeTime || 0, duration);
+    }
   }
 
   resize() {
@@ -75,7 +81,7 @@ export class YugaGame {
   }
 
   start(yugaId, upgrades, endless = false, weaponId = 'bow', roleId = null) {
-    this.shakeMag = 0;
+    this.shakeMag = 0; this.shakeDuration = 0.01; this.shakeOffset = { x: 0, y: 0 };
     this.shakeTime = 0;
     this.resize();
     if (typeof window !== 'undefined' && !this._resizeBound) {
@@ -463,7 +469,7 @@ export class YugaGame {
       life: 0.78
     });
     if (crit) {
-      this.hitStop = 0.03;
+      this.hitStop = Math.max(this.hitStop || 0, 0.03);
       this.shake = Math.max(this.shake, 4.5);
     }
   }
@@ -488,7 +494,7 @@ export class YugaGame {
     const rawDt = Math.min(0.05, (now - this.lastTime) / 1000);
     this.lastTime = now;
     if (!this.paused) {
-      if (this.hitStop > 0) this.hitStop -= rawDt;
+      if (this.hitStop > 0) this.hitStop = Math.max(0, this.hitStop - rawDt);
       else this.update(rawDt);
       this.render(now / 1000);
     }
@@ -537,7 +543,7 @@ export class YugaGame {
   }
 
   update(dt) {
-    if (this.shakeTime > 0) { this.shakeTime = Math.max(0, this.shakeTime - dt); if (this.shakeTime === 0) this.shakeMag = 0; }
+    if (this.shakeTime > 0) { this.shakeTime = Math.max(0, this.shakeTime - dt); if (this.shakeTime === 0) this.shakeMag = 0; this.shakeDuration = 0.01; this.shakeOffset = { x: 0, y: 0 }; }
     const p = this.player;
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 28);
     if (this.comboTimer > 0) {
@@ -721,7 +727,7 @@ export class YugaGame {
       if (dist <= p.radius + b.r + 18 && p.parryTimer > 0) {
         this.sound.playParry();
         this.triggerShake(7, 0.14);
-        this.hitStop = 0.045;
+        this.hitStop = Math.max(this.hitStop || 0, 0.045);
         this.spawnBurst(b.x, b.y, '#fef08a', 14);
         if (p.parryHeal > 0) p.hp = Math.min(p.maxHp, p.hp + p.parryHeal);
         this.texts.push({ x: p.x, y: p.y - 28, text: 'PARRIED!', color: '#fde047', size: 17, life: 0.85 });
@@ -843,10 +849,13 @@ export class YugaGame {
 
     const __ycShake = this.shakeTime > 0;
     if (__ycShake) {
-      const _sx = (Math.random() - 0.5) * 2 * this.shakeMag;
-      const _sy = (Math.random() - 0.5) * 2 * this.shakeMag;
+      if (!this.shakeOffset) this.shakeOffset = { x: 0, y: 0 };
+      const _t = Math.min(1, Math.max(0, this.shakeTime / Math.max(this.shakeDuration || 0.14, 0.01)));
+      const _amp = this.shakeMag * _t * _t;
+      this.shakeOffset.x = (Math.random() * 2 - 1) * _amp;
+      this.shakeOffset.y = (Math.random() * 2 - 1) * _amp;
       ctx.save();
-      ctx.translate(_sx, _sy);
+      ctx.translate(this.shakeOffset.x, this.shakeOffset.y);
     }
     drawArenaFloor(ctx, this.w, this.h, time, this.campaign.id);
 
