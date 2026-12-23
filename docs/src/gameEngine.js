@@ -800,10 +800,41 @@ export class YugaGame {
 
   hitPlayer(dmg) {
     const p = this.player;
+    // YC-2D-208: 150ms Perfect Parry (first 0.15s of 0.34s parryTimer) + late Guard
+    if (p.parryTimer > 0) {
+      if (p.parryTimer >= 0.19) {
+        p.parryTimer = 0;
+        p.invuln = Math.max(p.invuln || 0, 0.35);
+        if (p.parryHeal > 0) p.hp = Math.min(p.maxHp || p.hp, p.hp + p.parryHeal);
+        this.hitStop = Math.max(this.hitStop || 0, 0.065);
+        this.shake = Math.max(this.shake || 0, 5);
+        this.shakeDuration = Math.max(this.shakeDuration || 0, 0.18);
+        this.spawnRing(p.x, p.y, 76, '#fde047', 0.3);
+        this.spawnBurst(p.x, p.y, '#fde047', 16);
+        this.texts.push({ x: p.x, y: p.y - 36, text: 'PERFECT PARRY!', color: '#fde047', size: 18, life: 0.9 });
+        if (this.sound.playParry) this.sound.playParry();
+        else this.sound.playHit(true);
+        return;
+      }
+      dmg = Math.max(1, Math.round(dmg * 0.5));
+      p.parryTimer = 0;
+      p.invuln = Math.max(p.invuln || 0, 0.3);
+      this.spawnRing(p.x, p.y, 48, '#e2e8f0', 0.22);
+      this.texts.push({ x: p.x, y: p.y - 32, text: 'GUARDED', color: '#e2e8f0', size: 15, life: 0.7 });
+      p.hp = Math.max(0, p.hp - dmg);
+      this.sound.playHit(false);
+      if (p.hp <= 0) {
+        this.running = false;
+        if (this.sound.setBossMode) this.sound.setBossMode(false);
+        this.cb.onGameOver(this.score, this.punyaEarned, this.karma);
+      }
+      return;
+    }
     p.hp = Math.max(0, p.hp - dmg);
     p.invuln = 0.55;
     this.combo = 0;
-    this.shake = 10;
+    this.shake = Math.max(this.shake || 0, 10);
+    this.shakeDuration = Math.max(this.shakeDuration || 0, 0.25);
     this.sound.playHit(false);
     this.spawnBurst(p.x, p.y, '#ef4444', 12);
     if (p.hp <= 0) {
