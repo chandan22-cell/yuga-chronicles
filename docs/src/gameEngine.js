@@ -649,6 +649,10 @@ export class YugaGame {
       }
       e.flash = Math.max(0, e.flash - dt);
       const dist = Math.hypot(p.x - e.x, p.y - e.y);
+      // YC-2D-41: zero-allocation wind-up telegraph ramp (0..1) before enemy/boss attacks
+      const telWin = e.isBoss ? (e.phase === 2 ? 0.34 : 0.45) : 0.32;
+      const inTelRange = e.isBoss || dist <= e.range + 65;
+      e.telegraph = (e.cd > 0 && e.cd <= telWin && inTelRange) ? (1 - e.cd / telWin) : 0;
       const ang = Math.atan2(p.y - e.y, p.x - e.x);
 
       if (e.isBoss) {

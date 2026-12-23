@@ -310,6 +310,20 @@ export function drawCompanion(ctx, comp, yugaId, time) {
 }
 
 export function drawEnemy(ctx, e, time) {
+  // YC-2D-41: lightweight zero-allocation attack telegraph ring (no per-frame ctx.filter)
+  if (e?.telegraph > 0) {
+    const t = e.telegraph;
+    const baseR = e.isBoss ? 36 : e.type === 'brute' ? 25 : 20;
+    const ringR = baseR + (1 - t) * 18;
+    ctx.save();
+    ctx.globalAlpha = 0.25 + t * 0.7;
+    ctx.strokeStyle = t > 0.65 ? '#ff4d6d' : '#fff7ed';
+    ctx.lineWidth = 2 + t * 2.5;
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, ringR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
   const _ek = resolvePortraitKey(e?.name || '');
   if (_ek || e?.isBoss) {
     const _r = e?.isBoss ? 32 : 24;
