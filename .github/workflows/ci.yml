@@ -1,0 +1,29 @@
+name: Yuga Chronicles CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Syntax check server and game modules
+        run: |
+          node --check server.js
+          for f in docs/src/*.js scripts/*.mjs; do
+            if [ -f "$f" ]; then node --check "$f"; fi
+          done
+
+      - name: Run unit and Uranium's Brain QA tests
+        run: node --test test/*.test.js scripts/*.test.mjs

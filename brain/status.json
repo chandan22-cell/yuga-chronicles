@@ -1,0 +1,24 @@
+{
+  "brain": "Uranium's Brain (chandan22-cell/dharmaverse)",
+  "game": "Yuga Chronicles",
+  "updatedAt": "2026-12-28T15:35:04.344Z",
+  "ok": true,
+  "audit": {
+    "ok": true,
+    "checkedJsFiles": 10,
+    "checkedAssets": 10,
+    "missingAssets": [],
+    "errors": [],
+    "warnings": [
+      "External dependency in docs/index.html: https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;700&display=swap",
+      "External dependency in docs/arena.html: https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;700&display=swap",
+      "server.js path guard uses startsWith(DOCS_DIR) without path.sep boundary"
+    ]
+  },
+  "playwright": {
+    "ran": false,
+    "screenshots": [],
+    "consoleErrors": [],
+    "reason": "EYES_PLAYWRIGHT != true"
+  }
+}

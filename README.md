@@ -24,3 +24,8 @@ Live Playable Build: https://chandan22-cell.github.io/yuga-chronicles/
 ## Local Run & Tests
 Run: node --test test/gameState.test.js
 Serve: node server.js (http://127.0.0.1:4060)
+
+## Connected to Uranium's Brain
+- **CI (`.github/workflows/ci.yml`):** Syntax-checks `server.js` and `docs/src/*.js` and runs unit + QA tests on every push and PR.
+- **QA & Monitoring (`.github/workflows/uraniums-brain-qa.yml`):** Scheduled every 6 hours on unlimited free public GitHub Actions minutes; validates assets, PWA manifest, offline/CDN advisories, and captures Playwright desktop/mobile smoke screenshots into `artifacts/brain-qa/` while updating `brain/HEALTH_REPORT.md` and `brain/status.json`.
+- **Brain Hub:** Managed alongside DharmaVerse and Uranium Body in [`chandan22-cell/dharmaverse`](https://github.com/chandan22-cell/dharmaverse).
