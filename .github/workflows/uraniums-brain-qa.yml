@@ -1,0 +1,74 @@
+name: Uranium's Brain QA & Auto-Improve
+
+on:
+  schedule:
+    # Public repo = unlimited free Actions minutes. Runs every 6 hours.
+    - cron: "11 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      run_playwright:
+        description: "Capture desktop/mobile Playwright smoke screenshots"
+        type: boolean
+        required: false
+        default: true
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "scripts/uranium-brain-qa.mjs"
+      - ".github/workflows/uraniums-brain-qa.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: yuga-chronicles-uranium-brain
+  cancel-in-progress: false
+
+jobs:
+  brain-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Playwright Chromium (runner-only)
+        if: github.event_name != 'workflow_dispatch' || inputs.run_playwright != false
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+
+      - name: Run Uranium's Brain audit & smoke QA
+        env:
+          EYES_PLAYWRIGHT: ${{ github.event_name == 'workflow_dispatch' && inputs.run_playwright == false && 'false' || 'true' }}
+        run: node scripts/uranium-brain-qa.mjs
+
+      - name: Upload screenshots & health report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yuga-chronicles-brain-qa-${{ github.run_id }}
+          path: artifacts/brain-qa/
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Commit updated Brain health status
+        if: success()
+        run: |
+          if [ -n "$(git status --porcelain brain/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add brain/
+            git commit -m "chore(uranium-brain): update Yuga Chronicles QA report [skip ci]"
+            for attempt in 1 2 3; do
+              git pull --rebase --autostash origin main && git push origin main && exit 0
+              sleep $((attempt * 3))
+            done
+            exit 1
+          fi
