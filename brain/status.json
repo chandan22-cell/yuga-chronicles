@@ -1,7 +1,7 @@
 {
   "brain": "Uranium's Brain (chandan22-cell/dharmaverse)",
   "game": "Yuga Chronicles",
-  "updatedAt": "2026-12-28T15:35:04.344Z",
+  "updatedAt": "2026-12-28T15:37:27.535Z",
   "ok": true,
   "audit": {
     "ok": true,
@@ -16,9 +16,11 @@
     ]
   },
   "playwright": {
-    "ran": false,
-    "screenshots": [],
-    "consoleErrors": [],
-    "reason": "EYES_PLAYWRIGHT != true"
+    "ran": true,
+    "screenshots": [
+      "yuga-chronicles-desktop.png",
+      "yuga-chronicles-mobile.png"
+    ],
+    "consoleErrors": []
   }
 }

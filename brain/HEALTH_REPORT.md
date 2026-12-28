@@ -1,10 +1,10 @@
 # Uranium's Brain — Yuga Chronicles Health Report
 
-- **Updated:** 2026-12-28 15:35 UTC
+- **Updated:** 2026-12-28 15:37 UTC
 - **Overall Status:** HEALTHY
 - **JS Modules Verified:** 10
 - **Required Assets Verified:** 10/10
-- **Playwright Smoke QA:** skipped (EYES_PLAYWRIGHT != true)
+- **Playwright Smoke QA:** ran (2 screenshots, 0 errors)
 
 ## Errors
 - None
